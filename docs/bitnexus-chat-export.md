@@ -1,18 +1,18 @@
-## BitNexus Command Center – Chat Export Spec
+# BitNexus Command Center – Chat Export Spec
 
 > This document aggregates the key product and implementation content shared in chat, captured in markdown form so it can be versioned in the repo.
 
 ---
 
-### 1. High-Level Product Description (from chat)
+## 1. High-Level Product Description (from chat)
 
-**BitNexus Command Center: Product Description**
+### BitNexus Command Center: Product Description
 
 The BitNexus Command Center is the definitive, AI-powered platform designed for the modern affiliate marketer and network builder. Operating on the "Cyber-Wealth / Future-Industrial" theme, it provides a high-contrast, immersive environment for users to manage their financial performance, generate high-converting marketing assets, track commissions in real-time, and scale their global network.
 
 The platform's core currency is the **NXC token**, required for all advanced AI and API system usage, locking the platform's functionality to its native economy.
 
-**Core Value Proposition**
+### Core Value Proposition
 
 The BitNexus Command Center provides users with three primary pathways to financial domination:
 
@@ -20,7 +20,7 @@ The BitNexus Command Center provides users with three primary pathways to financ
 2. **Network Synergy**: Build, manage, and earn from a downline alliance with transparent tier progression and live commission feeds.
 3. **Performance Transparency**: Gain real-time, granular insight into personal financial performance, product success, and global market pulse indicators.
 
-**Key Features (from product description)**
+### Key Features (from product description)
 
 1. **Unified Command Views (The 12 Main Pages)**
    - **Dashboard (Fortuna Command)**: Personal financial headquarters. Track NXC balance, daily ROI, and access the Launch Help Bot (AI assistant).
@@ -39,7 +39,7 @@ The BitNexus Command Center provides users with three primary pathways to financ
    - High-legibility typography (Inter / Space Grotesk).
    - Glassmorphism and Neon Glow (Nexus-Purple `#7c3aed`) effects for a premium, focused UX.
 
-**Technical Foundation (from description)**
+### Technical Foundation (from description)
 
 - **Architecture**: Mobile-first, responsive design with distinct bottom mobile navigation (Arena, Fortuna, Creator, Alliance, Comms) and a persistent left-hand sidebar for desktop.
 - **Data Integrity**: Real-time status indicators and data feeds across all major components.
@@ -227,5 +227,3 @@ This roadmap was drafted in chat and is captured here as markdown form.
   - `bitnexus-prd.md`
   - `bitnexus-master-spec.md`
 - Future iterations can pull structured pieces from this export back into those primary docs as needed.
-
-

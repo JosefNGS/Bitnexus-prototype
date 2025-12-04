@@ -501,3 +501,7 @@ function useProducts() {
 - [API Integration](./api-integration.md)
 - [Architecture](./architecture.md)
 
+---
+
+**Last Updated**: December 4, 2025
+

@@ -8,11 +8,27 @@ export const API_ENDPOINTS = {
   AUTH_CALLBACK: '/api/v1/auth/callback',
   AUTH_REFRESH: '/api/v1/auth/refresh',
   AUTH_ME: '/api/v1/auth/me',
+  AUTH_REGISTER: '/api/v1/auth/register',
+  AUTH_PASSWORD_RESET_REQUEST: '/api/v1/auth/password/reset-request',
+  AUTH_PASSWORD_RESET_VERIFY: '/api/v1/auth/password/reset-verify',
+  AUTH_PASSWORD_RESET: '/api/v1/auth/password/reset',
+  AUTH_EMAIL_VERIFY_REQUEST: '/api/v1/auth/email/verify-request',
+  AUTH_EMAIL_VERIFY: '/api/v1/auth/email/verify',
+  AUTH_2FA_ENABLE: '/api/v1/auth/2fa/enable',
+  AUTH_2FA_DISABLE: '/api/v1/auth/2fa/disable',
+  AUTH_2FA_VERIFY: '/api/v1/auth/2fa/verify',
+  AUTH_2FA_SETUP: '/api/v1/auth/2fa/setup',
+  AUTH_SESSIONS: '/api/v1/auth/sessions',
+  AUTH_SESSION_REVOKE: '/api/v1/auth/sessions/:id',
 
   // Products
   PRODUCTS_LIST: '/api/v1/products',
   PRODUCT_DETAIL: '/api/v1/products/:id',
   PRODUCT_AFFILIATE_LINK: '/api/v1/products/:id/affiliate-link',
+  PRODUCT_SCRAPE: '/api/v1/products/scrape',
+  PRODUCT_SCRAPE_JOB: '/api/v1/products/scrape/:jobId',
+  PRODUCT_GRADE: '/api/v1/products/:id/grade',
+  PRODUCT_GRADE_UPDATE: '/api/v1/products/:id/grade',
 
   // Affiliate Links
   AFFILIATE_LINKS: '/api/v1/affiliate/links',
@@ -22,13 +38,30 @@ export const API_ENDPOINTS = {
   AFFILIATE_LINK_PAUSE: '/api/v1/affiliate/links/:id/pause',
   AFFILIATE_LINK_RESUME: '/api/v1/affiliate/links/:id/resume',
   AFFILIATE_LINK_ARCHIVE: '/api/v1/affiliate/links/:id/archive',
+  // Base Affiliate Links (Super Admin/Team Leader)
+  BASE_AFFILIATE_LINKS: '/api/v1/products/:id/base-links',
+  BASE_AFFILIATE_LINK_DETAIL: '/api/v1/base-links/:id',
+  BASE_AFFILIATE_LINK_CREATE: '/api/v1/products/:id/base-links',
+  BASE_AFFILIATE_LINK_UPDATE: '/api/v1/base-links/:id',
+  BASE_AFFILIATE_LINK_DELETE: '/api/v1/base-links/:id',
+  BASE_AFFILIATE_LINK_ROTATE: '/api/v1/base-links/:id/rotate',
 
   // Dashboard
   DASHBOARD_DATA: '/api/v1/dashboard',
 
   // Alliance
-  ALLIANCE_DATA: '/api/v1/alliance',
-  ALLIANCE_MEMBERS: '/api/v1/alliance/members',
+  ALLIANCE_LIST: '/api/v1/alliances',
+  ALLIANCE_DETAIL: '/api/v1/alliances/:id',
+  ALLIANCE_CREATE: '/api/v1/alliances',
+  ALLIANCE_UPDATE: '/api/v1/alliances/:id',
+  ALLIANCE_DELETE: '/api/v1/alliances/:id',
+  ALLIANCE_JOIN: '/api/v1/alliances/:id/join',
+  ALLIANCE_LEAVE: '/api/v1/alliances/:id/leave',
+  ALLIANCE_MEMBERS: '/api/v1/alliances/:id/members',
+  ALLIANCE_MEMBER_ADD: '/api/v1/alliances/:id/members',
+  ALLIANCE_MEMBER_REMOVE: '/api/v1/alliances/:id/members/:memberId',
+  ALLIANCE_METRICS: '/api/v1/alliances/:id/metrics',
+  ALLIANCE_DATA: '/api/v1/alliance', // Legacy endpoint (user's primary alliance)
 
   // Arena
   ARENA_DATA: '/api/v1/arena',
@@ -46,9 +79,23 @@ export const API_ENDPOINTS = {
   ACADEMY_PROGRESS: '/api/v1/academy/progress',
 
   // Forum
+  FORUM_LIST: '/api/v1/forums',
+  FORUM_DETAIL: '/api/v1/forums/:id',
   FORUM_THREADS: '/api/v1/forum/threads',
+  FORUM_THREAD_CREATE: '/api/v1/forum/threads',
   FORUM_THREAD_DETAIL: '/api/v1/forum/threads/:id',
+  FORUM_THREAD_UPDATE: '/api/v1/forum/threads/:id',
+  FORUM_THREAD_DELETE: '/api/v1/forum/threads/:id',
+  FORUM_THREAD_PIN: '/api/v1/forum/threads/:id/pin',
+  FORUM_THREAD_LOCK: '/api/v1/forum/threads/:id/lock',
   FORUM_POSTS: '/api/v1/forum/threads/:id/posts',
+  FORUM_POST_CREATE: '/api/v1/forum/threads/:id/posts',
+  FORUM_POST_UPDATE: '/api/v1/forum/posts/:id',
+  FORUM_POST_DELETE: '/api/v1/forum/posts/:id',
+  FORUM_EXHORT: '/api/v1/forum/exhort',
+  FORUM_EXHORT_REMOVE: '/api/v1/forum/exhort/:id',
+  FORUM_TAGS: '/api/v1/forum/tags',
+  FORUM_SEARCH: '/api/v1/forum/search',
 
   // Messages
   MESSAGES_CONVERSATIONS: '/api/v1/messages/conversations',
@@ -63,6 +110,11 @@ export const API_ENDPOINTS = {
   TENANT_CURRENT: '/api/v1/tenant/current',
   TENANT_SWITCH: '/api/v1/tenant/switch',
   TENANT_LIST: '/api/v1/tenant/list',
+  TENANT_DETAIL: '/api/v1/tenant/:id',
+  TENANT_CREATE: '/api/v1/tenant',
+  TENANT_UPDATE: '/api/v1/tenant/:id',
+  TENANT_DELETE: '/api/v1/tenant/:id',
+  TENANT_SETTINGS: '/api/v1/tenant/:id/settings',
   
   // OAuth
   OAUTH_BASE: '/api/v1/auth/oauth',
@@ -71,7 +123,11 @@ export const API_ENDPOINTS = {
 // Routes
 export const ROUTES = {
   LOGIN: '/login',
+  REGISTER: '/register',
   AUTH_CALLBACK: '/auth/callback',
+  PASSWORD_RESET: '/password-reset',
+  PASSWORD_RESET_VERIFY: '/password-reset/verify',
+  EMAIL_VERIFY: '/email-verify',
   HOME: '/',
   DASHBOARD: '/dashboard',
   CREATOR: '/creator',

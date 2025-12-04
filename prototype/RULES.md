@@ -1,6 +1,6 @@
 # BitNexus Prototype – Development Rules
 
-**Version**: 1.4  
+**Version**: 1.6  
 **Framework**: React + TypeScript + Vite + Tailwind CSS  
 **Design Philosophy**: Mobile-First, Cyber-Wealth Aesthetic  
 **Primary Purpose**: Educational Guide & Onboarding Platform  
@@ -8,21 +8,27 @@
 
 This document defines the rules and guidelines for building the BitNexus Command Center prototype as a React application.
 
+**⚠️ CRITICAL RULE**: When ANY changes have been made to code, features, or system behavior, agents MUST update rules and documentation. This is mandatory and not optional. See Section 0.0.0.3 and Section 30.2 for detailed requirements.
+
 ## Prototype Purpose & Vision
 
 ### First Deployment Purpose
+
 The **first deployment** of the prototype serves as a **comprehensive guide and educational platform** for users to learn:
+
 - How to use the BitNexus system and its tools
 - Different methods and strategies to generate passive income
 - Step-by-step workflows to become economically free
 - Best practices for affiliate marketing, network building, and content creation
 
 ### Future Applications
+
 - **Multiple applications will follow**: The prototype is the foundation for a suite of applications
 - **Each application** will build upon the knowledge and workflows established in the prototype
 - **Critical focus**: Teaching users the fundamentals of passive income generation and economic freedom
 
 ### Educational Mission
+
 - **Empower users**: Provide clear, actionable guidance on generating passive income
 - **Tool education**: Explain each tool, its purpose, and how to use it effectively
 - **Workflow guidance**: Step-by-step tutorials for complete workflows
@@ -42,9 +48,159 @@ The **first deployment** of the prototype serves as a **comprehensive guide and 
 
 **CRITICAL**: Agent OS (located in `.agent-os/` directory) is the **primary guide** for building and operating the BitNexus prototype system. All development, planning, and execution must follow Agent OS principles and workflows.
 
-### 0.0.1 Agent OS Documentation Structure
+### 0.0.0 Agent Verification & Code Change Protocol
+
+**MANDATORY**: Before any code can be built or changed, agents MUST complete the verification checklist below. This ensures all changes are properly documented, indexed, and aligned with system requirements.
+
+#### 0.0.0.1 Pre-Change Verification Checklist
+
+**CRITICAL**: Agents MUST verify ALL of the following before making ANY code changes:
+
+1. **Documentation Index Updated**:
+   - [ ] All new documentation files are added to `prototype/docs/index.md`
+   - [ ] All new documentation files are added to `docs/index.md` (if applicable)
+   - [ ] Documentation cross-references are updated
+   - [ ] "Last Updated" dates are set to current date (December 4, 2025)
+
+2. **Rules & Standards Compliance**:
+   - [ ] Changes align with `prototype/RULES.md` requirements
+   - [ ] Changes align with `docs/rules.md` requirements (if applicable)
+   - [ ] Agent OS workflows are followed (if applicable)
+   - [ ] Code style guidelines are followed
+
+3. **Type Safety & Interfaces**:
+   - [ ] All new types/interfaces are added to `src/react-app/types/index.ts`
+   - [ ] Type definitions are complete and accurate
+   - [ ] No `any` types are used (unless absolutely necessary)
+
+4. **API Endpoints**:
+   - [ ] All new API endpoints are added to `src/react-app/constants/index.ts`
+   - [ ] API endpoints follow `/api/v1/` prefix convention
+   - [ ] Server endpoints are implemented (if using development server)
+
+5. **Permissions & Security**:
+   - [ ] Permission checks are added to `src/react-app/utils/permissions.ts` (if applicable)
+   - [ ] Role-based access control is implemented (if applicable)
+   - [ ] Security best practices are followed
+
+6. **Testing & Validation**:
+   - [ ] Changes are tested locally
+   - [ ] No linter errors are introduced
+   - [ ] TypeScript compilation succeeds
+   - [ ] Build process completes successfully
+
+7. **Documentation Updates** (MANDATORY):
+   - [ ] **CRITICAL**: Follow Section 0.0.0.3 "Mandatory Documentation Updates" for complete requirements
+   - [ ] Feature documentation is created/updated
+   - [ ] API documentation is updated
+   - [ ] Code comments are added where necessary
+   - [ ] README files are updated (if applicable)
+   - [ ] All "Last Updated" dates will be updated after changes
+
+**Verification Process**:
+
+- Agent must explicitly state "VERIFICATION COMPLETE" with all checklist items marked
+- Agent must list any exceptions or deviations from the checklist
+- Agent must confirm that all documentation indexes are updated
+- Agent must confirm understanding of mandatory documentation update requirements (Section 0.0.0.3)
+
+**Failure to Complete Verification**:
+
+- Code changes MUST NOT be implemented if verification is incomplete
+- Agent must complete verification before proceeding
+- All verification items must be explicitly checked
+
+#### 0.0.0.3 Mandatory Documentation Updates
+
+**CRITICAL RULE**: When ANY changes have been made to code, features, or system behavior, agents MUST update rules and documentation:
+
+1. **Rules Updates**:
+   - [ ] Update `prototype/RULES.md` if patterns, conventions, or requirements change
+   - [ ] Update `docs/rules.md` if project-level rules change (if applicable)
+   - [ ] Add new sections if new features or systems are introduced
+   - [ ] Update existing sections if behavior or requirements change
+   - [ ] Update "Last Updated" date to current date
+
+2. **Documentation Updates**:
+   - [ ] Update relevant documentation files in `prototype/docs/` directory
+   - [ ] Update relevant documentation files in `docs/` directory (if applicable)
+   - [ ] Create new documentation files if new features require documentation
+   - [ ] Update documentation indexes (`prototype/docs/index.md` and `docs/index.md`)
+   - [ ] Update cross-references between documentation files
+   - [ ] Update "Last Updated" date in all modified documentation files
+
+3. **Index Updates**:
+   - [ ] Add new documentation files to appropriate index file
+   - [ ] Update index entries if documentation structure changes
+   - [ ] Ensure all documentation files are discoverable via index
+
+4. **Code Comments & JSDoc**:
+   - [ ] Update code comments if behavior changes
+   - [ ] Update JSDoc comments for functions/components that change
+   - [ ] Add comments for complex logic or non-obvious behavior
+
+**When Changes Are Made**:
+
+- **Code Changes**: Update relevant documentation immediately
+- **Feature Additions**: Create/update documentation and add to index
+- **API Changes**: Update API documentation and endpoint constants
+- **Type Changes**: Update type definitions and related documentation
+- **Rule Changes**: Update RULES.md and related documentation
+
+**Documentation Update Checklist**:
+
+- [ ] All affected documentation files are updated
+- [ ] Documentation indexes are updated
+- [ ] Cross-references are updated
+- [ ] "Last Updated" dates are set to current date
+- [ ] Code comments are updated (if applicable)
+- [ ] README files are updated (if applicable)
+
+**Failure to Update Documentation**:
+
+- Documentation MUST be updated before considering changes complete
+- Incomplete documentation updates are considered incomplete work
+- Agents must update documentation as part of the change process, not as a separate step
+
+#### 0.0.0.2 Post-Change Requirements
+
+After code changes are made:
+
+1. **Update Documentation Indexes**:
+   - [ ] Add new files to `prototype/docs/index.md`
+   - [ ] Add new files to `docs/index.md` (if applicable)
+   - [ ] Update cross-references
+
+2. **MANDATORY: Update Rules & Documentation**:
+   - [ ] **CRITICAL**: Follow Section 0.0.0.3 "Mandatory Documentation Updates" for complete requirements
+   - [ ] Update `prototype/RULES.md` if patterns, conventions, or requirements change
+   - [ ] Update relevant documentation files in `prototype/docs/` directory
+   - [ ] Update relevant documentation files in `docs/` directory (if applicable)
+   - [ ] Create new documentation if new features require it
+   - [ ] Update all "Last Updated" dates to current date
+   - [ ] Update code comments and JSDoc if behavior changes
+
+3. **Update Dates**:
+   - [ ] Update "Last Updated" date in all modified documentation files
+   - [ ] Update "Last Updated" date in RULES.md if rules change
+   - [ ] Use format: "Month Day, Year" (e.g., "December 4, 2025")
+
+4. **Run Verification**:
+   - [ ] Run linter: `npm run lint`
+   - [ ] Run type check: `npm run build` (or `tsc --noEmit`)
+   - [ ] Verify no errors
+
+5. **Document Changes**:
+
+   - [ ] Document what was changed and why
+   - [ ] Update relevant documentation files
+   - [ ] Add code comments if needed
+   - [ ] Ensure all changes are reflected in documentation
+
+### 0.0.2 Agent OS Documentation Structure
 
 The `.agent-os/` directory contains:
+
 - **`product/`**: Product mission, tech stack, and roadmap
 - **`instructions/`**: Core workflows for planning, spec creation, task management, and execution
 - **`standards/`**: Code style guides, best practices, security rules, and deployment requirements
@@ -86,6 +242,7 @@ The `.agent-os/` directory contains:
 - **`roadmap.md`**: Development phases, features, and progress tracking
 
 **Before starting any feature:**
+
 - Read relevant sections from `.agent-os/product/mission-lite.md` and `.agent-os/product/tech-stack.md`
 - Check `.agent-os/product/roadmap.md` for feature placement and dependencies
 - Ensure feature aligns with product mission and technical constraints
@@ -133,6 +290,7 @@ The `.agent-os/` directory contains:
 - Standards location: `~/.agent-os/standards` (or project-specific)
 
 **For BitNexus prototype:**
+
 - Use project-specific `.agent-os/` directory structure
 - Follow Agent OS workflows for all feature development
 - Maintain Agent OS documentation alongside prototype documentation
@@ -142,12 +300,15 @@ The `.agent-os/` directory contains:
 ## 1. Architecture & Separation Rules
 
 ### 1.1 Prototype and Elixir Apps Separation
+
 - **CRITICAL**: The `prototype/` directory and any Elixir/Phoenix applications must maintain **fully separated folder structures**.
 - **No shared code, dependencies, or folder structures** between prototype and Elixir apps.
 - The prototype is a **standalone React application** that communicates with the Elixir backend via REST APIs or WebSockets only.
 
 ### 1.2 Independent Project Structure
+
 The prototype must be completely self-contained:
+
 - **Own build system**: Vite (not Mix)
 - **Own dependencies**: `package.json` (not `mix.exs`)
 - **Own deployment**: Netlify configuration (separate from Elixir deployment)
@@ -156,6 +317,7 @@ The prototype must be completely self-contained:
 - **Own development server**: `prototype/server/` for local testing (optional, uses mock data)
 
 ### 1.3 Communication with Backend
+
 - **API-based only**: All communication with Elixir backend must be via:
   - REST API endpoints
   - WebSocket connections (Phoenix Channels)
@@ -164,7 +326,8 @@ The prototype must be completely self-contained:
 - **API contracts**: Define and document API contracts separately; prototype consumes these contracts.
 
 ### 1.4 Folder Structure Boundaries
-```
+
+```text
 BitNexus/
 ├── prototype/              # React prototype (THIS PROJECT)
 │   ├── .agent-os/          # Agent OS documentation
@@ -188,6 +351,7 @@ BitNexus/
 ```
 
 ### 1.5 Development Workflow
+
 - **Independent development**: Prototype can be developed and deployed independently of Elixir apps.
 - **Production-ready**: **NO MOCK DATA** - All features must connect to real Elixir backend APIs.
 - **Development Server**: Optional `prototype/server/` for local testing with mock APIs (development only).
@@ -198,6 +362,7 @@ BitNexus/
 - **Activity Tracking**: All user actions must be tracked and associated with their profile.
 
 ### 1.6 Version Control
+
 - If using a monorepo, maintain clear boundaries:
   - Prototype changes do not affect Elixir apps
   - Elixir changes do not affect prototype
@@ -208,6 +373,7 @@ BitNexus/
 ## 2. Mobile-First Design Principles
 
 ### 2.1 Layout Priority
+
 - **Primary**: Design and build for mobile screens first (320px–768px).
 - **Secondary**: Enhance for tablet (768px–1024px) and desktop (1024px+) using responsive breakpoints.
 - **Desktop Interface**: Desktop (1024px+) must have a **distinctly different interface** adapted for computer screens:
@@ -261,15 +427,17 @@ BitNexus/
 - **Constants**: `src/react-app/constants/` (application constants)
 
 ### 4.2 Component Patterns
+
 - Use functional components with hooks.
 - Keep components focused and single-purpose.
 - Extract reusable logic into custom hooks.
-- **State Management**: 
+- **State Management**:
   - Use `useState` for local component state.
   - Use Context API for global state (auth, theme, user data, tenant).
   - Avoid prop drilling beyond 2–3 levels.
 
 ### 4.3 Page Component Structure
+
 Each page should follow this structure:
 ```tsx
 export default function PageName() {
@@ -289,6 +457,7 @@ export default function PageName() {
 ```
 
 ### 4.4 Mobile Layout Pattern
+
 - Use `p-4` for page padding.
 - Use `pb-24` or `pb-20` to account for bottom navigation.
 - Use `space-y-6` for vertical spacing between sections.
@@ -548,11 +717,52 @@ Before considering a page/feature complete, verify:
 - **Profile Association**: All user actions are associated with their profile and tenant.
 
 ### 16.3 User Profiles
-- **Automatic Creation**: Every user gets a profile automatically created on first login.
-- **Profile Data**: Profiles include username, bio, social links, wallet address, 2FA settings.
-- **Profile Updates**: Users can update their profile via `/api/v1/profile`.
-- **Profile Access**: Profiles are accessible via authenticated endpoints.
+
+#### 16.3.1 Profile Structure
+Every user has a comprehensive profile with the following fields:
+
+**Basic Information:**
+- `username`: Unique username within tenant
+- `avatar`: Profile picture URL
+- `bio`: User biography/description
+- `email`: Contact email (can differ from user.email)
+- `phoneNumber`: Contact phone number
+
+**Address Information:**
+- `address`: Complete address object with:
+  - `street`: Street address
+  - `city`: City
+  - `state`: State/Province
+  - `postalCode`: Postal/ZIP code
+  - `country`: Country
+  - `formatted`: Full formatted address string
+
+**Professional Information:**
+- `website`: Personal or business website
+- `company`: Company name
+- `jobTitle`: Job title or role
+
+**Social & Financial:**
+- `socialLinks`: Object with social media links (Twitter, LinkedIn, etc.)
+- `walletAddress`: Cryptocurrency wallet address
+- `paymentMethods`: Array of payment methods (bank accounts, PayPal, crypto wallets, Stripe, etc.)
+
+**Security & Preferences:**
+- `twoFactorEnabled`: 2FA status (required for Admin and Super Admin)
+- `notificationsEnabled`: Global notification toggle
+- `emailNotifications`: Email notification preference
+- `smsNotifications`: SMS notification preference
+
+**Localization:**
+- `timezone`: User's timezone (e.g., 'America/New_York')
+- `locale`: User's locale (e.g., 'en-US')
+
+#### 16.3.2 Profile Management
+- **Automatic Creation**: Every user gets a profile automatically created on first login with default values.
+- **Profile Updates**: Users can update their profiles through the Profile page (`/profile`).
 - **Tenant-Scoped**: Profiles are scoped to specific tenants.
+- **Validation**: All profile fields are validated on update (phone format, email format, address completeness).
+- **Privacy**: Users can control visibility of profile fields (public, tenant-only, private).
 
 ### 16.4 Activity Tracking
 - **Comprehensive Logging**: All user actions must be tracked and logged.
@@ -1005,7 +1215,7 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 
 ## 21. Affiliate Link Management & Tracking (CRITICAL)
 
-### 20.1 Core Requirements
+### 21.1 Core Requirements
 - **Generate Unique Links**: The system must be able to generate unique, trackable affiliate links for each product and user.
 - **Comprehensive Tracking**: Track all clicks, conversions, and commissions associated with each link in real-time.
 - **Real-time Analytics**: Provide real-time and historical performance data for all affiliate links.
@@ -1014,13 +1224,60 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 - **Full History**: Maintain a complete history of link performance.
 - **Link Management**: Enable users to edit, pause, resume, archive, and delete their affiliate links.
 
-### 20.2 Implementation Notes
+### 21.2 Base Affiliate Link System
+
+**CRITICAL**: Products have system-level base affiliate links that users' links are derived from.
+
+#### 21.2.1 Base Link Management
+- **Super Admin Control**: Super Admins can create, update, delete, and manage all base affiliate links for all products.
+- **Team Leader Control**: Team Leaders can create, update, delete, and manage base affiliate links for products in their alliances.
+- **Product Association**: Each base link is associated with a specific product.
+- **Invite Code Support**: Base links can include invite codes (e.g., XMEV: `https://www.xmev.io/ai?inviteCode=GJFRTAJE`).
+- **Base URL Configuration**: Products define their base URL (e.g., `https://www.xmev.io/ai`).
+
+#### 21.2.2 Link Rotation System
+- **Rotation Enabled**: Base links can have rotation enabled with configurable parameters.
+- **Max Uses**: Base links can have a maximum number of uses before rotation.
+- **Rotation Threshold**: System can trigger new link creation at a percentage threshold (e.g., 80%).
+- **Automatic Rotation**: When a base link reaches its threshold or max uses, the system automatically:
+  1. Marks the current base link as `depleted`
+  2. Selects the next available base link from the rotation pool
+  3. If no base link is available, creates a new one (if auto-rotation is enabled)
+  4. Updates all user links derived from the depleted base link to use the new base link
+- **Usage Tracking**: System tracks `currentUses` for each base link (clicks or conversions).
+- **Rotation Parameters**: Super Admins and Team Leaders can configure:
+  - `maxUses`: Maximum number of uses (null = unlimited)
+  - `rotationThreshold`: Percentage threshold (e.g., 80 = create new link at 80% usage)
+  - `autoRotate`: Whether to automatically create new links when depleted
+
+#### 21.2.3 User Link Generation from Base Links
+- **Derived Links**: User affiliate links are derived from base affiliate links.
+- **Base Link Selection**: When a user creates an affiliate link:
+  1. System finds an active base link for the product
+  2. If rotation is enabled, selects the base link with lowest usage
+  3. Creates user link with `baseLinkId` reference
+  4. User link inherits base URL and invite code from base link
+- **Link Structure**: User links maintain reference to base link via `baseLinkId`.
+- **Automatic Updates**: If base link rotates, user links automatically update to use new base link.
+
+#### 21.2.4 Base Link API Endpoints
+- `GET /api/v1/products/:id/base-links` - Get all base links for a product
+- `POST /api/v1/products/:id/base-links` - Create new base link (Super Admin/Team Leader)
+- `PUT /api/v1/base-links/:id` - Update base link (Super Admin/Team Leader)
+- `DELETE /api/v1/base-links/:id` - Delete base link (Super Admin/Team Leader)
+- `GET /api/v1/base-links/:id` - Get base link details
+- `POST /api/v1/base-links/:id/rotate` - Manually trigger rotation (Super Admin/Team Leader)
+
+### 21.3 Implementation Notes
 - **Dedicated Service**: Implement a dedicated `AffiliateLinkService` to handle all link-related operations.
-- **API Endpoints**: Backend must provide robust API endpoints for link generation, tracking data, and management.
-- **Data Models**: Ensure clear data models for `AffiliateLink`, `ClickEvent`, `ConversionEvent`, and `Commission`.
+- **Base Link Service**: Implement `BaseAffiliateLinkService` for base link management.
+- **Rotation Logic**: Implement automatic rotation logic that monitors base link usage and triggers rotation.
+- **API Endpoints**: Backend must provide robust API endpoints for base link management, link generation, tracking data, and management.
+- **Data Models**: Ensure clear data models for `BaseAffiliateLink`, `AffiliateLink`, `ClickEvent`, `ConversionEvent`, and `Commission`.
 - **Performance**: Tracking system must be highly performant and scalable to handle high traffic volumes.
 - **Security**: Protect against fraud and ensure data integrity for tracking.
 - **Activity Tracking**: All link operations (create, update, pause, etc.) must be tracked in user activity logs.
+- **Permission Checks**: Base link management requires Super Admin or Team Leader permissions.
 
 ---
 
@@ -1031,7 +1288,8 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 **CRITICAL**: Netlify Functions enable serverless execution of n8n workflows triggered from frontend buttons.
 
 #### 22.1.1 Folder Structure
-```
+
+```text
 prototype/
 ├── netlify/
 │   └── functions/
@@ -1117,7 +1375,8 @@ const handleGenerateContent = async () => {
 - **Performance Tracking**: Track alliance metrics, team performance, and product sales
 
 #### 23.1.2 Alliance Hierarchy
-```
+
+```text
 Organization
   └── Product
       └── Alliance (Product-Focused Group)
@@ -1131,29 +1390,55 @@ Organization
 ### 23.2 Alliance Features
 
 #### 23.2.1 Alliance Dashboard
-- **All Alliances View**: Display all alliances user is part of
-- **Alliance Metrics**: Show metrics for each alliance (sales, team size, performance)
-- **Product Association**: Display which products each alliance is selling
+- **All Alliances View**: Display all alliances user is part of (users can be in multiple alliances)
+- **Alliance Metrics**: Show metrics for each alliance (sales, team size, performance, conversion rates)
+- **Product Association**: Display which products each alliance is selling (primary and additional products)
 - **Team Leader Info**: Show team leader information for each alliance
-- **Quick Actions**: Join alliance, create alliance, view alliance details
+- **Quick Actions**: Join alliance, create alliance (Team Leaders), view alliance details, leave alliance
+- **Status Indicators**: Show alliance status (active, recruiting, disbanded)
 
 #### 23.2.2 Alliance Management (Team Leaders)
 - **Create Alliance**: Team leaders can create new alliances for specific products
-- **Manage Members**: Add/remove team members, assign roles
-- **View Metrics**: Track alliance performance, product sales, team metrics
+  - Select primary product from Marketplace
+  - Add additional products (optional)
+  - Set name, description, and initial settings
+  - Alliance automatically gets forum and chat IDs
+- **Manage Members**: Add/remove team members, assign roles, view member stats
+- **View Metrics**: Track alliance performance, product sales, team metrics, conversion rates
 - **Coordinate Activities**: Use forum and chat to coordinate team efforts
 - **Product Assignment**: Assign products to alliance members
+- **Status Management**: Change alliance status (active, recruiting, disbanded)
 
 #### 23.2.3 Alliance Integration
-- **Forum Integration**: Forum posts are connected to specific alliances
-- **Chat Integration**: Alliance-specific chat groups for real-time collaboration
+- **Forum Integration**: Forum posts are connected to specific alliances via `forumId`
+- **Chat Integration**: Alliance-specific chat groups (`chatId`) for real-time collaboration
 - **Event Integration**: Alliance events and webinars
 - **Resource Sharing**: Share resources, strategies, and best practices within alliance
+- **Multi-Alliance Support**: Users can be members of multiple alliances simultaneously
+
+#### 23.2.4 Alliance Data Model
+- **Alliance Type**: Includes `id`, `name`, `description`, `productId`, `productIds[]`, `leaderId`, `status`, `forumId`, `chatId`, `metrics`, `memberCount`
+- **AllianceMetrics Type**: Includes `totalSales`, `teamVolume`, `activeMembers`, `totalEarnings`, `conversionRate`, `averageOrderValue`, `lastActivityAt`
+- **AllianceMember Type**: Includes `id`, `allianceId`, `userId`, `role` (leader/member), `tier`, `volume`, `earnings`, `status`, `joinedAt`, `lastActivityAt`
+
+#### 23.2.5 Alliance API Endpoints
+- `GET /api/v1/alliances` - List all alliances user is member of
+- `GET /api/v1/alliances/:id` - Get alliance details
+- `POST /api/v1/alliances` - Create alliance (Team Leaders only)
+- `PUT /api/v1/alliances/:id` - Update alliance (Team Leader only)
+- `DELETE /api/v1/alliances/:id` - Delete alliance (Team Leader only)
+- `POST /api/v1/alliances/:id/join` - Join alliance
+- `POST /api/v1/alliances/:id/leave` - Leave alliance
+- `GET /api/v1/alliances/:id/members` - Get alliance members
+- `POST /api/v1/alliances/:id/members` - Add member (Team Leader only)
+- `DELETE /api/v1/alliances/:id/members/:memberId` - Remove member (Team Leader only)
+- `GET /api/v1/alliances/:id/metrics` - Get alliance metrics
 
 ### 23.3 Resource Flow
 
 #### 23.3.1 Flow Structure
-```
+
+```text
 Organization → Product → User → Products
 ```
 
@@ -1168,6 +1453,9 @@ Organization → Product → User → Products
 - **Product Assignment**: Assign products to users through alliances
 - **User Access**: Users access products through their alliance memberships
 - **Product Metrics**: Track product performance across organizations and users
+- **Multi-Alliance Membership**: Users can join multiple alliances for different products
+- **Alliance Service**: Complete service layer with CRUD operations, member management, and metrics
+- **Server Implementation**: Full backend API with mock data for development and testing
 
 ---
 
@@ -1198,27 +1486,37 @@ Organization → Product → User → Products
 
 #### 24.2.2 Post Features
 - **Rich Text**: Support for markdown, links, images
-- **Editing**: Users can edit their own posts
-- **Deletion**: Users can delete their own posts (with time limits)
+- **Editing**: Users can edit their own posts (marked as edited)
+- **Deletion**: Users can delete their own posts (or Team Leaders can delete any)
+- **Nested Replies**: Users can reply to posts to create nested conversations (`parentPostId`)
 - **Moderation**: Team leaders and moderators can moderate content
-- **Notifications**: Notify users of replies and mentions
+- **Notifications**: Notify users of replies and mentions (future feature)
 
 ### 24.3 Forum-Alliance Integration
 
 #### 24.3.1 Connection Points
-- **Alliance Forum Tab**: Each alliance has a dedicated forum section
-- **Thread Association**: Threads are associated with specific alliances
+- **Alliance Forum Tab**: Each alliance has a dedicated forum (`forumId` in alliance)
+- **Thread Association**: Threads are associated with specific forums and alliances (`forumId`, `allianceId`)
 - **Access Control**: Only alliance members can view/post in alliance forums
-- **Cross-Alliance**: Option for cross-alliance discussions (if enabled)
+- **Automatic Forum Creation**: Forums are automatically created when alliances are created
 
 #### 24.3.2 Navigation
 - **From Alliance Page**: Direct link to alliance forum
 - **From Forum Page**: Filter by alliance, view all alliances
 - **Breadcrumbs**: Clear navigation showing alliance → forum → thread
 
+#### 24.3.3 Implementation Status
+- **Forum Data Model**: Complete with Forum, ForumThread, ForumPost, ForumTag, ForumExhort types
+- **Forum Service**: Complete service layer with CRUD operations, search, filtering, exhorts
+- **Server Implementation**: Full backend API with 15+ endpoints, mock data, access control
+- **Alliance Integration**: Forums automatically linked to alliances, access control based on membership
+- **Moderation**: Team leaders can pin, lock, edit, and delete threads/posts in their alliance forums
+
 ---
 
 ## 25. Multi-Product & Multi-Platform API Integration
+
+**CRITICAL**: The system must integrate with multiple external APIs to provide comprehensive functionality. See `prototype/docs/api-integrations.md` for detailed integration guide.
 
 ### 25.1 API Integration Requirements
 
@@ -1263,6 +1561,8 @@ Organization → Product → User → Products
 - **Retry Logic**: Automatic retry for transient failures
 - **Fallback Data**: Use cached data when APIs are unavailable
 - **Monitoring**: Monitor API health and performance
+
+**Documentation**: See `prototype/docs/api-integrations.md` for comprehensive external API integration guide including OAuth flows, API key management, rate limiting, error handling, and connection management.
 
 ---
 
@@ -1439,7 +1739,18 @@ Organization → Product → User → Products
 - **Upgrade Path**: Can upgrade to Affiliate Marketer after completing onboarding
 - **Restricted Actions**: Some actions may be restricted until upgrade
 
-#### 29.1.6 Super Admin (Developers/System Owners Only)
+#### 29.1.6 Free User
+- **Free Tier Access**: Users on the free tier with limited functionality
+- **Read-Only Access**: Can view content, products, and educational materials
+- **No Affiliate Links**: Cannot create or manage affiliate links
+- **Limited Social Posting**: Restricted social media posting capabilities
+- **No Email Sending**: Cannot send marketing emails or outreach
+- **Academy Access**: Can access educational content and Academy materials
+- **Forum Participation**: Can view and participate in forum discussions (read-only or limited posting)
+- **Upgrade Path**: Can upgrade to paid subscription ($49/month) to unlock full features
+- **Feature Gating**: Many features are gated behind subscription upgrade prompts
+
+#### 29.1.7 Super Admin (Developers/System Owners Only)
 
 **CRITICAL**: Super Admin role is **ONLY** for developers and system owners. This role provides unrestricted system-wide access.
 
@@ -1504,22 +1815,197 @@ Organization → Product → User → Products
 - **Audit Requirements**: All Super Admin actions require full audit logging
 - **Session Security**: Enhanced session security for Super Admin accounts
 
+### 29.3 Permission System Implementation
+
+#### 29.3.1 Permission Types
+The system uses granular permissions for feature access:
+- **Alliance Permissions**: `alliance:create`, `alliance:update`, `alliance:delete`, `alliance:view`, `alliance:join`, `alliance:leave`, `alliance:manage_members`, `alliance:view_metrics`
+- **Forum Permissions**: `forum:create_thread`, `forum:update_thread`, `forum:delete_thread`, `forum:pin_thread`, `forum:lock_thread`, `forum:create_post`, `forum:update_post`, `forum:delete_post`, `forum:moderate`
+- **Affiliate Permissions**: `affiliate:create_link`, `affiliate:update_link`, `affiliate:delete_link`, `affiliate:view_analytics`
+- **Content Permissions**: `content:generate`, `content:post_social`, `content:compose_email`
+- **Contact Permissions**: `contacts:sync`, `contacts:manage`, `contacts:view`
+- **Outreach Permissions**: `outreach:send_email`, `outreach:create_sequence`, `outreach:manage_sequences`
+- **Event Permissions**: `events:create`, `events:manage`, `events:view`
+- **User Management**: `users:view`, `users:manage`, `users:delete`
+- **Tenant Management**: `tenant:manage`, `tenant:view_all`
+- **Product Management**: `products:manage`, `products:view`
+- **Analytics Permissions**: `analytics:view_own`, `analytics:view_alliance`, `analytics:view_all`
+
+#### 29.3.2 Permission Utilities
+- **Frontend**: `src/react-app/utils/permissions.ts` - Comprehensive permission checking utilities
+- **React Hook**: `src/react-app/hooks/usePermissions.ts` - React hook for component permission checks
+- **Backend Validation**: All API endpoints validate permissions server-side
+- **Permission Mapping**: Role-based permission mapping defined in `permissions.ts`
+
+#### 29.3.3 Usage in Components
+```typescript
+import { usePermissions } from '@/react-app/hooks/usePermissions';
+
+function MyComponent() {
+  const { canCreateAlliance, hasPermission } = usePermissions();
+  
+  if (canCreateAlliance()) {
+    // Show create alliance button
+  }
+  
+  if (hasPermission('forum:moderate')) {
+    // Show moderation tools
+  }
+}
+```
+
+#### 29.3.4 Backend Permission Validation
+- All API endpoints check user roles and permissions
+- Permission checks are performed before allowing actions
+- Permission violations return 403 Forbidden status
+- All permission checks are logged for audit
+
 ---
 
-## 30. Documentation Updates
+## 30. Documentation Indexing & Tracking
 
-When adding new features or patterns:
-- Update this RULES.md file if patterns change.
-- Document component props in JSDoc comments.
-- Keep README.md updated with setup instructions.
-- Update Netlify configuration if deployment requirements change.
-- Update server documentation if development server changes.
+### 30.1 Documentation Index Requirements
+
+**CRITICAL**: All documentation files MUST be indexed in the appropriate index files so agents can find everything they need to do their work.
+
+#### 30.1.1 Index Files
+
+The following index files track all documentation:
+
+1. **`prototype/docs/index.md`**:
+   - **Purpose**: Index for all prototype-specific documentation
+   - **Scope**: All documentation files in `prototype/docs/` directory
+   - **Update Required**: Every time a new documentation file is created or a major section is added
+   - **Format**: Organized by category (Core, Development, Integration, Educational, System Features, Critical Features)
+
+2. **`docs/index.md`**:
+   - **Purpose**: Index for all project-level documentation
+   - **Scope**: All documentation files in `docs/` directory
+   - **Update Required**: Every time a new documentation file is created in `docs/`
+   - **Format**: Organized by category (Agent OS, Product & UX, Technical Stack, Rules)
+
+#### 30.1.2 Index Update Rules
+
+**MANDATORY**: When creating or modifying documentation:
+
+1. **New Documentation File**:
+   - [ ] Add entry to appropriate index file (`prototype/docs/index.md` or `docs/index.md`)
+   - [ ] Include file path, title, and brief description
+   - [ ] Categorize appropriately
+   - [ ] Add cross-references if needed
+
+2. **Modified Documentation File**:
+   - [ ] Update "Last Updated" date in the documentation file
+   - [ ] Update index entry if title or description changes
+   - [ ] Update cross-references if structure changes
+
+3. **Deleted Documentation File**:
+   - [ ] Remove entry from index file
+   - [ ] Update cross-references in other documents
+   - [ ] Document reason for deletion (if applicable)
+
+#### 30.1.3 Index Structure Requirements
+
+Index files MUST include:
+
+- **Clear Categories**: Organize documents by purpose (Core, Development, Features, etc.)
+- **File Paths**: Relative paths to documentation files
+- **Descriptions**: Brief description of what each document contains
+- **Cross-References**: Links to related documentation
+- **Last Updated Date**: Current date when index is updated
+
+#### 30.1.4 Agent Discovery
+
+**Purpose**: Index files enable agents to:
+- Discover all available documentation
+- Understand the documentation structure
+- Find relevant information quickly
+- Track what documentation exists
+- Understand relationships between documents
+
+**Agent Workflow**:
+1. Agent reads index file to discover available documentation
+2. Agent selects relevant documentation files based on task
+3. Agent reads documentation to understand requirements
+4. Agent implements changes following documentation
+5. **MANDATORY**: Agent updates documentation following Section 0.0.0.3 and Section 30.2 requirements
+6. Agent updates index if new documentation is created
+7. Agent updates "Last Updated" dates in all modified files
+
+### 30.2 Documentation Updates
+
+**MANDATORY**: When ANY changes have been made to code, features, or system behavior, agents MUST update rules and documentation. This is not optional—it is a required part of every change.
+
+**What Must Be Updated**:
+
+1. **Rules Files**:
+   - [ ] Update `prototype/RULES.md` if patterns, conventions, or requirements change
+   - [ ] Update `docs/rules.md` if project-level rules change (if applicable)
+   - [ ] Add new sections if new features or systems are introduced
+   - [ ] Update existing sections if behavior or requirements change
+   - [ ] Update "Last Updated" date to current date
+
+2. **Documentation Files**:
+   - [ ] Update relevant documentation files in `prototype/docs/` directory
+   - [ ] Update relevant documentation files in `docs/` directory (if applicable)
+   - [ ] Create new documentation files if new features require documentation
+   - [ ] **CRITICAL: Update Documentation Index**: Add new documentation files to `prototype/docs/index.md` or `docs/index.md`
+   - [ ] Update cross-references between documentation files
+   - [ ] Update "Last Updated" date in all modified documentation files
+
+3. **Code Documentation**:
+   - [ ] Document component props in JSDoc comments
+   - [ ] Update code comments if behavior changes
+   - [ ] Update JSDoc comments for functions/components that change
+   - [ ] Add comments for complex logic or non-obvious behavior
+
+4. **Configuration & Setup**:
+   - [ ] Keep README.md updated with setup instructions
+   - [ ] Update Netlify configuration if deployment requirements change
+   - [ ] Update server documentation if development server changes
+
+5. **Dates**:
+   - [ ] **CRITICAL: Always Update Dates**: When making any changes to documentation or code, always update the "Last Updated" date to the current date (format: "Month Day, Year", e.g., "December 4, 2025")
+   - [ ] Update dates in all modified files, not just the primary file
+
+**Update Process**:
+- Documentation updates MUST happen as part of the change, not as a separate step
+- All affected documentation files must be updated before changes are considered complete
+- Documentation indexes must be updated to ensure discoverability
+- Cross-references must be updated to maintain documentation integrity
+
+**Failure to Update Documentation**:
+- Incomplete documentation updates are considered incomplete work
+- Changes are not considered complete until documentation is updated
+- Agents must update documentation as part of the change process
 
 ---
 
-**Last Updated**: 2024  
+**Last Updated**: December 4, 2025
+
+**Development Planning**: For comprehensive production build plan with all phases, timelines, and requirements, see `prototype/docs/build-plan.md`. This document provides detailed breakdown of all 12 development phases, infrastructure setup, security requirements, testing strategy, and deployment plan.
+
+**IMPORTANT**: 
+- Always update the "Last Updated" date when making changes to this document or any documentation files. Use format: "Month Day, Year" (e.g., "December 4, 2025").
+- **CRITICAL**: All documentation files MUST be indexed in `prototype/docs/index.md` or `docs/index.md` so agents can discover and use them.
+- **MANDATORY**: Agents MUST complete the verification checklist (Section 0.0.0.1) before making any code changes.
+- **MANDATORY**: When ANY changes have been made, agents MUST update rules and documentation. This is a required part of every change, not optional.
+
 **Maintained By**: Development Team  
 **Reference Docs**: `docs/bitnexus-master-spec.md`, `docs/bitnexus-prd.md`, `docs/bitnexus-ui-ux-spec.md`  
+**Build Plan**: See `prototype/docs/build-plan.md` for comprehensive production build plan with all phases and requirements  
 **Hosting**: Netlify (www.netlify.com)  
 **Development Server**: `prototype/server/` for local testing with mock APIs  
-**Key Features**: Multi-tenant architecture, user profiles, comprehensive activity tracking
+**Key Features**: 
+- Multi-tenant architecture with tenant isolation
+- Comprehensive user profiles (phone, address, payment methods, preferences)
+- Seven user roles (Super Admin, Admin, Network Builder, Team Leader, Affiliate Marketer, Newbie, Free User)
+- Comprehensive role-based permissions system with granular permission checks
+- Alliance system with product-focused groups, team leaders, member management, forums, and metrics
+- Fully functional forum system with threads, nested replies, tags, search, exhorts (🔥), and alliance integration
+- **Base affiliate link system** with automatic rotation, invite code support, and centralized management (Super Admin/Team Leader)
+- Comprehensive affiliate link tracking, analytics, and management
+- Comprehensive activity tracking for all user actions
+- Netlify Functions integration with n8n workflows
+- **External API integrations** for multi-product metrics, social media platforms, contact management, calendar, and email services (see `prototype/docs/api-integrations.md`)
+- **Product scraping and grading system** for automated product information extraction and quality assessment (see `prototype/docs/product-scraping.md`)

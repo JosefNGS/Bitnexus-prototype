@@ -1,129 +1,138 @@
-# Product Mission - WHN Chat
+# Product Mission - BitNexus Command Center
 
 ## Pitch
 
-**WHN Chat (Why Not Chat)** is a modern AI chat application that helps developers, researchers, and AI enthusiasts interact with local and cloud AI models by providing a fast, privacy-focused, multi-provider chat interface with persistent sessions and intelligent knowledge base management.
+**BitNexus Command Center** is a mobile-first, AI-powered affiliate "operating system" that lets users select products, auto-generate high-converting marketing assets, track performance in real time, and scale team-based networks. A native unit of value, the NXC token, is required for advanced AI and API actions, binding platform usage to a tokenized economy.
+
+**Tagline**: "Where AI meets affiliate commerce to automate your wealth."
+
+**Theme**: Cyber-Wealth / Future-Industrial
 
 ## Users
 
 ### Primary Customers
 
-- **Developers & Engineers**: Building AI applications, testing models, and integrating AI into workflows
-- **Researchers & Data Scientists**: Experimenting with different AI models and analyzing conversations
-- **Privacy-Conscious Users**: Needing local AI interactions without cloud dependencies
-- **Enterprise Teams**: Requiring secure, self-hosted AI chat solutions with knowledge base features
+- **Beginner Digital Operators**: 18-35, digital native, side-hustle curious, low technical and marketing skills
+- **Network Leaders / Empire Builders**: Experienced affiliates, community leaders, or team builders
+- **Gray-Hat Pros / Crypto Natives**: Aggressive performance marketers, comfortable with crypto, often gray-zone verticals
 
 ### User Personas
 
-**Alex the Developer** (25-40 years old)
-- **Role**: Software Engineer / Full-Stack Developer
-- **Context**: Works on AI-powered applications, needs to test various AI models and prompts
-- **Pain Points**: Switching between multiple AI provider interfaces, losing chat history, difficulty comparing model responses, lack of local AI options
-- **Goals**: Streamline AI model testing, maintain organized conversation history, work with local models for privacy, integrate AI into development workflow
+**Beginner Digital Operator** (18-35 years old)
+- **Role**: New affiliate marketer / Content creator
+- **Context**: Side-hustle curious, wants to start affiliate marketing but lacks technical and marketing skills
+- **Pain Points**: "I don't know what to sell", "I don't know how to make decent content"
+- **Goals**: Business-in-a-box with curated offers + instant, platform-native content. Clear path to "first commission"
 
-**Sarah the Researcher** (28-45 years old)
-- **Role**: AI Researcher / Data Scientist
-- **Context**: Conducts experiments with different AI models, analyzes conversation patterns
-- **Pain Points**: No unified interface for multiple AI providers, limited conversation memory management, difficulty organizing research sessions
-- **Goals**: Compare AI model performance, maintain detailed conversation logs, organize research by project, export data for analysis
+**Network Leader / Empire Builder** (30-50 years old)
+- **Role**: Experienced affiliate / Community leader / Team builder
+- **Context**: Manages large affiliate networks, coordinates teams, tracks downline performance
+- **Pain Points**: Poor visibility into downline and team performance, fragmented tools for communication, training, and tracking
+- **Goals**: Centralized "Empire Management" console (Alliance + Arena + Comms), tools to train, mobilize, and reward networks
 
-**Michael the Privacy Advocate** (30-50 years old)
-- **Role**: Security Professional / Privacy Consultant
-- **Context**: Needs AI assistance but cannot use cloud-based services for sensitive work
-- **Pain Points**: Cloud AI services expose sensitive data, limited control over data storage, dependency on internet connection
-- **Goals**: Use AI models locally, maintain complete data privacy, work offline, control all data storage
+**Gray-Hat Pro / Crypto Native** (25-45 years old)
+- **Role**: Aggressive performance marketer / Crypto enthusiast
+- **Context**: Comfortable with crypto, often works in gray-zone verticals, high-volume operations
+- **Pain Points**: Payout delays (Net-30/Net-60), frozen accounts, lack of trust in central networks
+- **Goals**: Fast payouts, transparent tracking, tokenized incentives, high-ticket offers and leverage via network growth
 
 ## The Problem
 
-### Fragmented AI Provider Landscape
+### Fragmented Affiliate Marketing Tools
 
-Users must juggle multiple web interfaces and applications to access different AI providers (Ollama, OpenAI, Anthropic, etc.). This creates workflow friction, inconsistent experiences, and difficulty maintaining organized conversation history across platforms.
+Affiliate marketers must use multiple disconnected tools for content creation, social media management, product selection, team management, and analytics. This creates workflow friction, data silos, and difficulty tracking performance across different products and platforms.
 
-**Our Solution:** WHN Chat provides a unified interface for all major AI providers with consistent UX, persistent sessions, and cross-provider conversation management.
+**Our Solution:** BitNexus provides a unified platform integrating all affiliate marketing tools: AI-powered content generation, product marketplace, team/network management, real-time analytics, and tokenized incentives.
 
-### Privacy & Data Control Concerns
+### Lack of Unified Performance Visibility
 
-Cloud-based AI chat services store conversation history on remote servers, raising privacy concerns for sensitive discussions. Users have no control over how their data is used, stored, or protected.
+Affiliate marketers work with multiple products and platforms, but have no unified view of their performance. Metrics are scattered across different dashboards, making it impossible to see the big picture and optimize strategies.
 
-**Our Solution:** WHN Chat offers local-first architecture with file-based storage, optional Docker-based vector database, and support for fully local AI models via Ollama. All data stays on the user's device.
+**Our Solution:** BitNexus aggregates metrics from all connected products and platforms into a single dashboard (Fortuna Command), providing affiliate marketers with comprehensive insights into their network performance, product performance, and team metrics in real-time.
 
-### Poor Session & Knowledge Management
+### Manual Content Creation and Low Conversion Rates
 
-Existing AI chat interfaces lack robust session management, knowledge base integration, and intelligent memory control. Users lose important conversations, can't organize by project, and have no way to give AI context from documents.
+Affiliate marketers spend hours creating content manually, and the content often doesn't convert well. There's no automated way to generate high-converting, channel-specific content optimized for conversion.
 
-**Our Solution:** WHN Chat features advanced session management with search, knowledge base with fuzzy search, configurable conversation memory, and document upload capabilities for context-aware responses.
+**Our Solution:** BitNexus automates content generation through AI-powered Creator Command, generating channel-specific content (scripts, captions, thumbnails, email copy) tuned for conversion in under 60 seconds.
 
-### Limited Cross-Platform Support
+### Complex Network and Team Management
 
-Many AI chat tools are web-only or locked to specific platforms, lacking desktop applications or requiring always-on internet connections. Setup is often complex and requires technical knowledge.
+Network leaders struggle to manage teams, track downline performance, coordinate activities, and provide training. Tools are fragmented and don't provide real-time visibility.
 
-**Our Solution:** WHN Chat provides both Electron desktop apps and web versions for Windows, macOS, and Linux with one-click startup scripts and automated setup processes.
+**Our Solution:** BitNexus provides fully integrated Alliance Command with network structure visualization, team metrics, tier ladders, team announcements, meeting coordination, and Academy integration for team training.
+
+### Lack of Gamification and Social Proof
+
+Affiliate marketing can feel isolating. There's no social proof, competition, or gamification to keep users engaged and motivated.
+
+**Our Solution:** BitNexus provides Global Arena with leaderboards, live event feeds, rank-ups, and social proof loops that feed back into Alliance and Creator workflows, making performance feel like a game HUD.
 
 ## Differentiators
 
-### Local-First Privacy Architecture
+### AI-Driven Content Generation Optimized for Conversion
 
-Unlike ChatGPT, Claude.ai, or other cloud AI services, WHN Chat stores all data locally in a file-based database. This provides complete privacy control, offline capability, and no dependency on cloud storage. Docker integration offers optional advanced features while maintaining local data control.
+Unlike generic content generators, BitNexus Creator Command generates channel-specific content (TikTok, IG Reels, YouTube Shorts, Email, Blog, X) tuned for **conversion**, not just engagement. Content is generated in under 60 seconds with scripts, captions, hooks, and thumbnails.
 
-### Multi-Provider Unified Interface
+### Unified Multi-Product and Multi-Platform Dashboard
 
-Unlike provider-specific interfaces (OpenAI Playground, Ollama CLI), WHN Chat provides one consistent, modern UI for all major AI providers. Switch between local Ollama models and cloud APIs seamlessly without changing tools or losing context.
+Unlike single-product affiliate platforms, BitNexus aggregates metrics from all connected products and platforms into one unified dashboard (Fortuna Command). Affiliate marketers can see performance across all their products, platforms, and alliances in real-time, enabling data-driven decision making.
 
-### Advanced Session & Knowledge Management
+### Integrated Network Management with Real-Time Visibility
 
-Unlike basic chat interfaces, WHN Chat offers professional-grade session management with search, folders, export/import, and a knowledge base with fuzzy search. Configurable conversation memory (5/25/50/full) gives precise control over AI context.
+Unlike generic team management tools, BitNexus Alliance Command provides network structure visualization, tier ladders, team metrics, and real-time performance tracking. Network leaders can manage their teams, coordinate activities, and track downline performance all in one place.
 
-### Developer-Friendly Desktop Experience
+### Tokenized Economy with NXC Token
 
-Unlike web-only tools, WHN Chat provides native Electron desktop applications with multiple startup modes (Normal, Background, Hidden, Windows Service), comprehensive logging, and cross-platform scripts. Built by developers, for developers.
+Unlike traditional affiliate platforms, BitNexus uses a native NXC token for advanced AI and API actions, binding platform usage to a tokenized economy. This creates alignment between platform usage and value creation.
+
+### Gamified Performance Experience
+
+Unlike static dashboards, BitNexus makes money and performance feel like a game HUD with Global Arena leaderboards, live event feeds, rank-ups, and social proof loops. This gamification keeps users engaged and motivated.
 
 ## Key Features
 
 ### Core Features
 
-- **Multi-Provider Support**: Chat with Ollama, OpenAI, DeepSeek, Anthropic, Google, and Azure models from one interface
-- **Real-Time Streaming**: See AI responses as they're generated with markdown rendering
-- **Persistent Sessions**: All conversations saved locally with automatic session recovery
-- **Local-First Storage**: File-based database keeps all data on your device
-- **Cross-Platform**: Desktop apps for Windows, macOS, Linux + web browser version
+- **Fortuna Command (Dashboard)**: NXC overview, performance tiles, snapshots, Launch Help Bot
+- **Creator Command (Nexus AI Studio)**: Product selection, channel presets, one-click "Generate Pack", NXC-based pricing
+- **Marketplace (Bot Hub)**: Catalog of digital products, courses, and affiliate offers with performance grades (S-F)
+- **Alliance Command**: Network structure visualization, team metrics, tier ladders, team announcements, meeting coordination
+- **Secure Comms**: In-app messaging (1:1, team channels, support) with modern messaging UX
+- **Affiliate Manager**: Affiliate link generator, QR code generation, tracking (clicks, conversions, EPC, commissions)
+- **Academy**: Course/module/lesson structure, learning paths, progress tracking, completion badges
+- **Global Arena**: Leaderboards by earnings, volume, growth, NXC burned, streaks, live event feeds
 
-### Session Management Features
+### Technical Features
 
-- **Multi-Session Support**: Manage multiple conversations with easy switching
-- **Session Search**: Fuzzy search through all chat history with typo tolerance
-- **Session Organization**: Rename, delete, and organize chat sessions
-- **Export/Import**: Backup and restore conversations in portable format
-- **Auto-Save & Auto-Load**: Never lose work, resume where you left off
+- **Go Backend**: Highly concurrent, fault-tolerant services with goroutines and channels
+- **n8n Integration**: Visual workflow automation for AI pipelines, marketing automation, lifecycle campaigns
+- **Real-Time Updates**: WebSocket support for real-time metrics, notifications, and live feeds
+- **Multi-Product API Integration**: Connect APIs from different products and platforms for unified metrics
+- **Tokenized Economy**: NXC token for advanced AI and API actions
+- **PostgreSQL + TimescaleDB**: Relational data with time-series extension for analytics
+- **Redis**: Caching and real-time state management
+- **Meilisearch**: Fast product/user search
+- **AWS S3 + CloudFront**: Media and asset storage with global CDN
 
-### AI Intelligence Features
+## Goals
 
-- **AI Personality System**: Choose from 6 personalities (Friendly, Professional, Creative, Analytical, Supportive, Humorous)
-- **Prompt Types**: Default, Creative, Technical, or Business assistant modes
-- **Smart Memory Management**: Configure conversation memory (5, 25, 50 messages, or full context)
-- **Database Search Toggle**: Enable/disable knowledge base search per conversation
-- **Fresh Start Logic**: Prevents AI from generating mock conversation history
+### Primary Goal
 
-### Knowledge Base Features
+Deliver a **zero-friction loop** – select product → generate content → deploy → track → optimize.
 
-- **Document Upload**: Upload files directly in chat for AI processing
-- **Knowledge Base Management**: Create project-specific knowledge bases
-- **Smart Fuzzy Search**: Find information with typo tolerance and relevance scoring
-- **JSON to Markdown**: Automatic format conversion for readability
-- **Docker Vector Database**: Optional ChromaDB integration for advanced search
+### Secondary Goals
 
-### Advanced Deployment Features
+- Enable team/network management with real-time performance visibility
+- Create a gamified, cyber-wealth environment that feels like a financial game
+- Embed education to reduce churn and increase user competency
+- Provide fast payouts, transparent tracking, and tokenized incentives
 
-- **Multiple Startup Modes**: Normal, Background, Hidden, Minimized, Windows Service
-- **No Terminal Windows**: Run completely hidden without cluttering taskbar
-- **Docker Integration**: ChromaDB vector database and file storage services
-- **One-Click Launchers**: Simple .bat and .sh scripts for instant startup
-- **Process Management**: Easy start/stop/restart of all services with logging
+## Design Principles
 
-### Configuration & Settings
-
-- **Provider Configuration**: Easy setup for multiple AI providers with API keys
-- **Model Discovery**: Automatic detection of available models
-- **Hard Drive Access Control**: Granular file system permissions
-- **Settings Organization**: Multi-tab settings (General, AI Models, Download, MCP, Docker, Prompts, Memory, Cloud, Advanced)
-- **Debug Logging**: Comprehensive logging for troubleshooting
-
+- **Visual Style**: Cyber-Wealth / Future-Industrial theme with dark backgrounds, Nexus-Purple accents, glassmorphism effects
+- **Layout**: Mobile-first with bottom nav (Arena, Fortuna, Creator, Alliance, Comms), desktop with persistent left sidebar
+- **Interaction**: Emphasis on **flows** over screens, inline guidance via Help Bot, strong visual affordances for status
+- **Performance**: Real-time-feeling updates for dashboards and Arena
+- **Scalability**: Handle spikes from viral campaigns and launches
+- **Security**: Strong auth, encryption, secure token handling, role checks

@@ -85,12 +85,23 @@ All endpoints are prefixed with `/api/v1`:
 
 ### Affiliate Links
 - `GET /api/v1/affiliate/links` - Get user's links
-- `POST /api/v1/affiliate/links` - Create new link
+- `POST /api/v1/affiliate/links` - Create new link (derived from base link)
+- `GET /api/v1/affiliate/links/:id` - Get link details
 - `GET /api/v1/affiliate/links/:id/stats` - Get link statistics
 - `GET /api/v1/affiliate/links/:id/qrcode` - Get QR code
+- `PUT /api/v1/affiliate/links/:id` - Update link
 - `POST /api/v1/affiliate/links/:id/pause` - Pause link
 - `POST /api/v1/affiliate/links/:id/resume` - Resume link
 - `POST /api/v1/affiliate/links/:id/archive` - Archive link
+- `DELETE /api/v1/affiliate/links/:id` - Delete link
+
+### Base Affiliate Links (Super Admin/Team Leader)
+- `GET /api/v1/products/:id/base-links` - Get all base links for a product
+- `POST /api/v1/products/:id/base-links` - Create new base link
+- `GET /api/v1/base-links/:id` - Get base link details
+- `PUT /api/v1/base-links/:id` - Update base link
+- `DELETE /api/v1/base-links/:id` - Delete base link
+- `POST /api/v1/base-links/:id/rotate` - Manually trigger rotation
 
 ### Dashboard
 - `GET /api/v1/dashboard` - Get dashboard data
@@ -216,4 +227,8 @@ Ensure `CORS_ORIGIN` in `.env` matches React app URL (default: `http://localhost
 - Use HTTPS
 - Connect to real database
 - Implement proper authentication
+
+---
+
+**Last Updated**: December 4, 2025
 

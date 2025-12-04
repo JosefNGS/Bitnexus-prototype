@@ -439,3 +439,7 @@ Add test IDs for E2E testing:
 - [State Management](./state-management.md)
 - [Development Guide](./development-guide.md)
 
+---
+
+**Last Updated**: December 4, 2025
+

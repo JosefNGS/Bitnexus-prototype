@@ -181,15 +181,32 @@ Static assets served directly:
 ## Documentation Directory (`docs/`)
 
 All prototype-specific documentation:
-- `index.md` - Documentation index
-- `architecture.md` - System architecture
-- `folder-structure.md` - This file
-- `component-guide.md` - Component patterns
-- `development-guide.md` - Development setup
-- `api-integration.md` - API integration patterns
-- `deployment-guide.md` - Deployment instructions
-- `state-management.md` - State management patterns
-- `styling-guide.md` - Styling and design system
+- `index.md` - Documentation index (complete list of all documentation)
+- `architecture.md` - System architecture, design patterns, and technical decisions
+- `folder-structure.md` - This file (project structure and organization)
+- `component-guide.md` - Component patterns, structure, and best practices
+- `development-guide.md` - Setup, workflow, and development practices
+- `state-management.md` - State management patterns and Context API usage
+- `styling-guide.md` - Design system, Tailwind usage, and Nexus OS styling
+- `api-integration.md` - Backend API communication patterns and contracts
+- `api-integrations.md` - External API integrations (multi-product, multi-platform, social media, etc.)
+- `deployment-guide.md` - Netlify deployment and production setup
+- `development-server.md` - Self-hosting server with mock APIs for testing
+- `n8n-integrations.md` - n8n workflow automation integration guide
+- `educational-guide.md` - Educational mission, content structure, and onboarding flows
+- `academy-system.md` - Academy features, Zoom meetings, courses, and learning content
+- `multi-tenant.md` - Multi-tenant support, tenant management, user profiles, and roles
+- `desktop-interface.md` - Desktop-specific layouts and interactions
+- `alliance-system.md` - Product-focused groups with team leaders, member management, forums, and metrics
+- `forum-system.md` - Fully functional forum with threads, replies, tags, search, and alliance integration
+- `permissions-system.md` - Role-based access control with granular permissions for all features
+- `product-scraping.md` - Automated product information scraping and grading system
+- `affiliate-links.md` - **CRITICAL**: Complete affiliate link generation, tracking, and analytics system
+- `user-profiles.md` - Comprehensive user profiles with contact info, addresses, payment methods, and preferences
+- `potential-repos.md` - GitHub repositories and libraries for forum, chat, and alliance features
+- `build-plan.md` - Comprehensive production build plan with all phases and requirements
+
+**Note**: For a complete categorized list with descriptions, see `index.md`.
 
 ## Path Aliases
 
@@ -285,4 +302,8 @@ src/react-app/
 - [Architecture](./architecture.md)
 - [Component Guide](./component-guide.md)
 - [Development Guide](./development-guide.md)
+
+---
+
+**Last Updated**: December 4, 2025
 

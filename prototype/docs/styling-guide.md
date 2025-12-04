@@ -116,3 +116,7 @@ Always start with mobile styles, then enhance:
 - [Component Guide](./component-guide.md)
 - [RULES.md](../RULES.md) - Section 2: Design System
 
+---
+
+**Last Updated**: December 4, 2025
+

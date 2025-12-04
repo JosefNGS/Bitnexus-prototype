@@ -235,10 +235,20 @@ export const productsService = {
     return response.data!;
   },
 
-  async getAffiliateLink(productId: string): Promise<{ link: string }> {
-    const response = await apiClient.post<{ link: string }>(
-      `/products/${productId}/affiliate-link`,
-      {}
+  async getAffiliateLink(productId: string, customParams?: {
+    utm_source?: string;
+    utm_medium?: string;
+    utm_campaign?: string;
+    utm_term?: string;
+    utm_content?: string;
+  }): Promise<AffiliateLink> {
+    // Creates a user affiliate link derived from product's base affiliate link
+    const response = await apiClient.post<AffiliateLink>(
+      `/api/v1/affiliate/links`,
+      {
+        productId,
+        customParams: customParams || {},
+      }
     );
     
     if (response.error) {
@@ -559,9 +569,16 @@ export const API_ENDPOINTS = {
   AUTH_REFRESH: '/auth/refresh',
   
   // Products
-  PRODUCTS_LIST: '/products',
-  PRODUCT_DETAIL: '/products/:id',
-  PRODUCT_AFFILIATE_LINK: '/products/:id/affiliate-link',
+  PRODUCTS_LIST: '/api/v1/products',
+  PRODUCT_DETAIL: '/api/v1/products/:id',
+  PRODUCT_AFFILIATE_LINK: '/api/v1/products/:id/affiliate-link', // Legacy endpoint
+  // Base Affiliate Links (Super Admin/Team Leader)
+  BASE_AFFILIATE_LINKS: '/api/v1/products/:id/base-links',
+  BASE_AFFILIATE_LINK_DETAIL: '/api/v1/base-links/:id',
+  BASE_AFFILIATE_LINK_CREATE: '/api/v1/products/:id/base-links',
+  BASE_AFFILIATE_LINK_UPDATE: '/api/v1/base-links/:id',
+  BASE_AFFILIATE_LINK_DELETE: '/api/v1/base-links/:id',
+  BASE_AFFILIATE_LINK_ROTATE: '/api/v1/base-links/:id/rotate',
   
   // Dashboard
   DASHBOARD_DATA: '/dashboard',
@@ -584,10 +601,54 @@ export const API_ENDPOINTS = {
 6. **Caching**: Cache API responses when appropriate
 7. **Retry Logic**: Implement retry for failed requests when appropriate
 
+## Base Affiliate Link Integration
+
+**CRITICAL**: Products have system-level base affiliate links that user links are derived from. When creating affiliate links, the system automatically:
+
+1. Finds an active base link for the product
+2. If rotation is enabled, selects the base link with lowest usage
+3. Creates user link with `baseLinkId` reference
+4. User link inherits base URL and invite code from base link
+
+**Example**:
+```typescript
+// Create user affiliate link (automatically uses base link)
+const userLink = await affiliateService.createLink('product-1', {
+  utm_source: 'instagram',
+  utm_campaign: 'summer2025',
+});
+
+// User link will have:
+// - baseLinkId: reference to base link
+// - inviteCode: inherited from base link (if applicable)
+// - url: base link URL + UTM parameters
+```
+
+**Base Link Management** (Super Admin/Team Leader):
+```typescript
+// Get base links for a product
+const baseLinks = await baseAffiliateLinkService.getBaseLinks('product-1');
+
+// Create new base link
+const newBaseLink = await baseAffiliateLinkService.createBaseLink('product-1', {
+  inviteCode: 'ABC123XY',
+  baseUrl: 'https://www.xmev.io/ai',
+  rotationEnabled: true,
+  maxUses: 100,
+  rotationThreshold: 80,
+});
+
+// Manually trigger rotation
+const rotationResult = await baseAffiliateLinkService.rotateBaseLink('base-link-id');
+```
+
 ---
+
+**Last Updated**: December 4, 2025
 
 **Related Documentation**:
 - [Architecture](./architecture.md)
 - [State Management](./state-management.md)
 - [Development Guide](./development-guide.md)
+- [Affiliate Link Management](./affiliate-links.md) - Complete affiliate link system documentation
 

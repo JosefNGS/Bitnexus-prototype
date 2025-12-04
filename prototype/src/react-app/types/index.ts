@@ -12,6 +12,7 @@ export interface User {
   tenantId: string; // Required for multi-tenant
   isSuperAdmin?: boolean; // Only for developers/system owners
   profile?: UserProfile;
+  emailVerified?: boolean; // Email verification status
   createdAt?: string;
   updatedAt?: string;
 }
@@ -93,11 +94,37 @@ export interface Tenant {
 
 export interface TenantSettings {
   theme?: string;
-  features: string[];
+  features: string[]; // Feature flags enabled for this tenant
   limits: {
     users?: number;
     products?: number;
     links?: number;
+    alliances?: number;
+    storage?: number; // Storage limit in MB
+  };
+  // Feature flags configuration
+  featureFlags?: {
+    [key: string]: boolean | {
+      enabled: boolean;
+      config?: Record<string, unknown>;
+    };
+  };
+  // Additional tenant-specific settings
+  branding?: {
+    logo?: string;
+    primaryColor?: string;
+    secondaryColor?: string;
+  };
+  integrations?: {
+    [key: string]: {
+      enabled: boolean;
+      config?: Record<string, unknown>;
+    };
+  };
+  notifications?: {
+    email?: boolean;
+    sms?: boolean;
+    push?: boolean;
   };
 }
 
@@ -112,6 +139,77 @@ export interface Product {
   category: string;
   imageUrl?: string;
   status: 'active' | 'inactive' | 'pending';
+  // Base Affiliate Link Configuration
+  baseAffiliateLinks?: BaseAffiliateLink[]; // System-level base affiliate links for the product
+  affiliateLinkType?: 'standard' | 'invite_code'; // Type of affiliate link system
+  baseUrl?: string; // Base URL for affiliate links (e.g., https://www.xmev.io/ai)
+  inviteCodePrefix?: string; // Prefix for invite codes (if applicable)
+  supportsRotation?: boolean; // Whether product supports link rotation
+  defaultMaxUses?: number; // Default max uses for rotation (if rotation enabled)
+  // Scraped Data & Grading
+  scrapedData?: {
+    name?: string;
+    description?: string;
+    price?: number;
+    currency?: string;
+    category?: string;
+    imageUrl?: string;
+    averageRating?: number;
+    reviewCount?: number;
+    conversionRate?: number;
+    averageCommission?: number;
+    totalSales?: number;
+    activeAffiliates?: number;
+    clickThroughRate?: number;
+    marketPosition?: 'leader' | 'strong' | 'moderate' | 'weak' | 'new';
+    competitorCount?: number;
+    marketShare?: number;
+    trustScore?: number;
+    hasSSL?: boolean;
+    hasPrivacyPolicy?: boolean;
+    hasTermsOfService?: boolean;
+    domainAge?: number;
+    websiteSpeed?: number;
+    mobileFriendly?: boolean;
+    seoScore?: number;
+    scrapedFrom?: string;
+    scrapedAt?: string;
+    dataQuality?: 'high' | 'medium' | 'low';
+    confidence?: number;
+  };
+  gradeCalculatedAt?: string; // When grade was last calculated
+  gradeConfidence?: number; // Confidence in grade calculation (0-100)
+  gradeFactors?: {
+    conversionRate: number;
+    averageCommission: number;
+    clickThroughRate: number;
+    totalSales: number;
+    averageRating: number;
+    reviewCount: number;
+    trustScore: number;
+    marketPosition: number;
+    marketShare: number;
+    websiteSpeed: number;
+    mobileFriendly: number;
+    seoScore: number;
+    overallScore: number;
+  };
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Base Affiliate Link (System-level, product-owned)
+export interface BaseAffiliateLink {
+  id: string;
+  productId: string;
+  url: string; // Full affiliate URL (e.g., https://www.xmev.io/ai?inviteCode=GJFRTAJE)
+  inviteCode?: string; // Invite code for products that use invite codes
+  baseUrl: string; // Base URL (e.g., https://www.xmev.io/ai)
+  rotationEnabled: boolean; // Whether this base link should rotate
+  maxUses?: number; // Maximum uses before rotation (null = unlimited)
+  currentUses: number; // Current number of uses
+  rotationThreshold?: number; // Percentage threshold to trigger new link creation (e.g., 80%)
+  status: 'active' | 'depleted' | 'archived';
   createdAt: string;
   updatedAt: string;
 }
@@ -126,6 +224,7 @@ export interface AffiliateLink {
   productId: string;
   productName: string;
   userId: string;
+  baseLinkId?: string; // ID of the base affiliate link this user link is derived from
   customParams: LinkCustomization;
   stats: LinkStats;
   qrCode?: string;
@@ -133,7 +232,17 @@ export interface AffiliateLink {
   tags?: string[];
   createdAt: string;
   updatedAt: string;
-  status: 'active' | 'paused' | 'archived';
+  status: 'active' | 'paused' | 'archived' | 'depleted';
+  // Link Rotation & Invite Code Support
+  inviteCode?: string; // For products like XMEV that use invite codes
+  baseUrl?: string; // Base URL for products (e.g., https://www.xmev.io/ai)
+  rotationEnabled: boolean; // Whether this link should rotate when limit reached
+  maxUses?: number; // Maximum number of uses before rotation (null = unlimited)
+  currentUses: number; // Current number of uses (clicks or conversions)
+  rotationThreshold?: number; // Percentage threshold to trigger new link creation (e.g., 80%)
+  nextRotationLinkId?: string; // ID of the next link in rotation (if pre-created)
+  rotationGroupId?: string; // Group ID for links in the same rotation pool
+  autoRotate: boolean; // Whether to automatically create new link when limit reached
 }
 
 export interface LinkCustomization {
@@ -190,27 +299,73 @@ export interface AllianceSnapshot {
 }
 
 // Alliance Types
+export interface Alliance {
+  id: string;
+  name: string;
+  description: string;
+  productId: string; // Primary product this alliance focuses on
+  productIds?: string[]; // Additional products (optional)
+  leaderId: string; // Team Leader user ID
+  leaderName: string;
+  leaderEmail: string;
+  leaderAvatar?: string;
+  status: 'active' | 'recruiting' | 'disbanded';
+  forumId?: string; // Dedicated forum for this alliance
+  chatId?: string; // Dedicated chat group for this alliance
+  metrics: AllianceMetrics;
+  memberCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AllianceMetrics {
+  totalSales: number;
+  teamVolume: number;
+  activeMembers: number;
+  totalEarnings: number;
+  conversionRate: number;
+  averageOrderValue: number;
+  lastActivityAt?: string;
+}
+
 export interface AllianceMember {
   id: string;
+  allianceId: string;
   userId: string;
   userName: string;
   userEmail: string;
   avatar?: string;
+  role: 'leader' | 'member';
   tier: string;
   volume: number;
   earnings: number;
-  status: 'active' | 'inactive';
+  status: 'active' | 'inactive' | 'pending';
   joinedAt: string;
+  lastActivityAt?: string;
 }
 
 export interface AllianceData {
   id: string;
   name: string;
+  description: string;
+  productId: string;
+  productName: string;
+  productImage?: string;
+  leaderId: string;
+  leaderName: string;
+  leaderEmail: string;
+  leaderAvatar?: string;
   members: AllianceMember[];
   totalVolume: number;
   totalEarnings: number;
   currentTier: string;
   tierProgress: number;
+  metrics: AllianceMetrics;
+  forumId?: string;
+  chatId?: string;
+  status: 'active' | 'recruiting' | 'disbanded';
+  createdAt: string;
+  updatedAt: string;
 }
 
 // Arena Types
@@ -308,17 +463,36 @@ export interface ZoomEvent {
 }
 
 // Forum Types
+export interface Forum {
+  id: string;
+  allianceId: string; // Forum belongs to a specific alliance
+  name: string;
+  description: string;
+  threadCount: number;
+  postCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface ForumThread {
   id: string;
+  forumId: string; // Forum this thread belongs to
+  allianceId?: string; // Optional: specific alliance (if forum is alliance-specific)
   title: string;
   content: string;
   authorId: string;
   authorName: string;
   authorAvatar?: string;
-  tags: string[];
-  exhorts: number;
+  tags: string[]; // Multiple tags for categorization
+  category?: string; // Optional category (General, Strategy, Support, etc.)
+  exhorts: number; // Custom like/reaction count (🔥)
   replies: number;
+  views: number;
+  isPinned: boolean; // Sticky thread
+  isLocked: boolean; // Locked thread (no new replies)
   lastReplyAt?: string;
+  lastReplyAuthorId?: string;
+  lastReplyAuthorName?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -326,13 +500,33 @@ export interface ForumThread {
 export interface ForumPost {
   id: string;
   threadId: string;
+  parentPostId?: string; // For nested replies (reply to a reply)
   content: string;
   authorId: string;
   authorName: string;
   authorAvatar?: string;
-  exhorts: number;
+  exhorts: number; // Custom like/reaction count (🔥)
+  isEdited: boolean;
+  editedAt?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ForumTag {
+  id: string;
+  name: string;
+  description?: string;
+  color?: string; // Tag color for display
+  threadCount: number;
+  createdAt: string;
+}
+
+export interface ForumExhort {
+  id: string;
+  userId: string;
+  targetType: 'thread' | 'post';
+  targetId: string; // Thread ID or Post ID
+  createdAt: string;
 }
 
 // Message Types
@@ -367,6 +561,62 @@ export interface Transaction {
   createdAt: string;
 }
 
+// Authentication Types
+export interface LoginResponse {
+  user: User;
+  token: string;
+  refreshToken?: string;
+  expiresIn?: number;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  name?: string;
+  tenantId?: string;
+}
+
+export interface PasswordResetRequest {
+  email: string;
+  tenantId?: string;
+}
+
+export interface PasswordResetVerifyRequest {
+  token: string;
+  email: string;
+}
+
+export interface PasswordResetSubmitRequest {
+  token: string;
+  email: string;
+  password: string;
+}
+
+export interface EmailVerifyRequest {
+  token: string;
+}
+
+export interface TwoFactorSetup {
+  secret: string;
+  qrCode: string;
+  backupCodes: string[];
+}
+
+export interface TwoFactorVerifyRequest {
+  code: string;
+  token?: string; // For login flow
+}
+
+export interface Session {
+  id: string;
+  deviceName: string;
+  deviceType: 'desktop' | 'mobile' | 'tablet';
+  ipAddress: string;
+  location?: string;
+  lastActiveAt: string;
+  current: boolean;
+}
+
 // API Response Types
 export interface ApiResponse<T> {
   data: T;
@@ -380,5 +630,40 @@ export interface PaginatedResponse<T> {
   page: number;
   perPage: number;
   totalPages: number;
+}
+
+// API Integration Layer Types
+export interface ApiRequestConfig extends RequestInit {
+  skipAuth?: boolean;
+  skipTenant?: boolean;
+  skipCache?: boolean;
+  skipRetry?: boolean;
+  cacheKey?: string;
+  cacheTTL?: number; // Time to live in milliseconds
+  retryAttempts?: number;
+  retryDelay?: number;
+  timeout?: number; // Request timeout in milliseconds
+  [key: string]: unknown;
+}
+
+export interface ApiInterceptorConfig {
+  onRequest?: (config: ApiRequestConfig) => ApiRequestConfig | Promise<ApiRequestConfig>;
+  onResponse?: <T>(response: Response, data: T) => T | Promise<T>;
+  onError?: (error: Error, config: ApiRequestConfig) => Error | Promise<Error>;
+}
+
+export interface CacheEntry<T> {
+  data: T;
+  timestamp: number;
+  ttl: number;
+  key: string;
+}
+
+export interface RetryConfig {
+  maxAttempts: number;
+  delay: number; // Initial delay in milliseconds
+  backoffMultiplier: number;
+  retryableStatuses: number[];
+  retryableErrors: string[];
 }
 

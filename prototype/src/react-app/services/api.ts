@@ -3,7 +3,7 @@
 import { ApiResponse } from '@/react-app/types';
 import { STORAGE_KEYS, ERROR_MESSAGES } from '@/react-app/constants';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
+const API_URL = (import.meta.env?.VITE_API_URL as string) || 'http://localhost:4000';
 const API_VERSION = 'v1';
 
 class ApiClient {

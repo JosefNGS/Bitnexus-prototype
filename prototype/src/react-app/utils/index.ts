@@ -1,6 +1,6 @@
 // Utility Functions for BitNexus Prototype
 
-import { PRODUCT_GRADES, ProductGrade } from '@/react-app/types';
+import { ProductGrade } from '@/react-app/types';
 
 // Format currency
 export function formatCurrency(amount: number, currency: string = 'USD'): string {
@@ -120,7 +120,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 
 // Generate short URL
 export function generateShortUrl(linkId: string): string {
-  const baseUrl = import.meta.env.VITE_APP_URL || 'https://bitnexus.com';
+  const baseUrl = (import.meta.env?.VITE_APP_URL as string) || 'https://bitnexus.com';
   return `${baseUrl}/r/${linkId}`;
 }
 
@@ -138,7 +138,7 @@ export function debounce<T extends (...args: any[]) => any>(
   func: T,
   wait: number
 ): (...args: Parameters<T>) => void {
-  let timeout: NodeJS.Timeout | null = null;
+  let timeout: ReturnType<typeof setTimeout> | null = null;
   
   return function executedFunction(...args: Parameters<T>) {
     const later = () => {

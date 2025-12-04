@@ -301,3 +301,7 @@ export default function CourseLibrary() {
 - [Component Guide](./component-guide.md)
 - [API Integration](./api-integration.md)
 
+---
+
+**Last Updated**: December 4, 2025
+

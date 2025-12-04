@@ -418,3 +418,7 @@ Test in:
 - [Component Guide](./component-guide.md)
 - [Deployment Guide](./deployment-guide.md)
 
+---
+
+**Last Updated**: December 4, 2025
+

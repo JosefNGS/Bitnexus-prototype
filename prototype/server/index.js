@@ -8,6 +8,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
+import { scrapeProductInfo, calculateGradeFromScrapedData } from './scraping.js';
 
 // Load environment variables
 dotenv.config();
@@ -33,7 +34,7 @@ const mockData = {
       email: 'demo@bitnexus.com',
       name: 'Demo User',
       password: bcrypt.hashSync('demo123', 10),
-      role: 'affiliate_marketer',
+      role: 'team_leader', // Changed to team_leader for testing alliance creation
       tenantId: 'tenant-1',
       isSuperAdmin: false,
       profile: {
@@ -173,6 +174,27 @@ const mockData = {
       userCount: 1247,
       category: 'bot',
       imageUrl: 'https://via.placeholder.com/400x300',
+      // Base affiliate link configuration
+      affiliateLinkType: 'invite_code',
+      baseUrl: 'https://www.xmev.io/ai',
+      supportsRotation: true,
+      defaultMaxUses: 100, // Links rotate after 100 uses
+      baseAffiliateLinks: [
+        {
+          id: 'base-link-xmev-1',
+          productId: '1',
+          url: 'https://www.xmev.io/ai?inviteCode=GJFRTAJE',
+          inviteCode: 'GJFRTAJE',
+          baseUrl: 'https://www.xmev.io/ai',
+          rotationEnabled: true,
+          maxUses: 100,
+          currentUses: 0,
+          rotationThreshold: 80, // Create new link at 80% usage
+          status: 'active',
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        },
+      ],
     },
     {
       id: '2',
@@ -184,9 +206,204 @@ const mockData = {
       userCount: 892,
       category: 'tool',
       imageUrl: 'https://via.placeholder.com/400x300',
+      affiliateLinkType: 'standard',
+      supportsRotation: false,
+    },
+  ],
+  // Base affiliate links (system-level, product-owned)
+  baseAffiliateLinks: [
+    {
+      id: 'base-link-xmev-1',
+      productId: '1',
+      url: 'https://www.xmev.io/ai?inviteCode=GJFRTAJE',
+      inviteCode: 'GJFRTAJE',
+      baseUrl: 'https://www.xmev.io/ai',
+      rotationEnabled: true,
+      maxUses: 100,
+      currentUses: 0,
+      rotationThreshold: 80,
+      status: 'active',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
     },
   ],
   affiliateLinks: [],
+  forums: [
+    {
+      id: 'forum-1',
+      allianceId: 'alliance-1',
+      name: 'XMEV Trading Masters Forum',
+      description: 'Discussion forum for XMEV Trading Bot strategies and support',
+      threadCount: 12,
+      postCount: 87,
+      createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'forum-2',
+      allianceId: 'alliance-2',
+      name: 'CyberX Analytics Team Forum',
+      description: 'Forum for CyberX Analytics platform discussions',
+      threadCount: 8,
+      postCount: 45,
+      createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ],
+  forumThreads: [
+    {
+      id: 'thread-1',
+      forumId: 'forum-1',
+      allianceId: 'alliance-1',
+      title: 'Best Strategies for XMEV Bot Promotion',
+      content: 'What are your top strategies for promoting the XMEV Trading Bot? Share your experiences!',
+      authorId: '1',
+      authorName: 'Demo User',
+      authorAvatar: null,
+      tags: ['strategy', 'xmev-bot', 'promotion'],
+      category: 'Strategy',
+      exhorts: 15,
+      replies: 8,
+      views: 124,
+      isPinned: true,
+      isLocked: false,
+      lastReplyAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      lastReplyAuthorId: '2',
+      lastReplyAuthorName: 'User Two',
+      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    },
+    {
+      id: 'thread-2',
+      forumId: 'forum-1',
+      allianceId: 'alliance-1',
+      title: 'Welcome New Members!',
+      content: 'Welcome to the XMEV Trading Masters alliance! Introduce yourself here.',
+      authorId: '1',
+      authorName: 'Demo User',
+      authorAvatar: null,
+      tags: ['welcome', 'introductions'],
+      category: 'General',
+      exhorts: 8,
+      replies: 12,
+      views: 89,
+      isPinned: true,
+      isLocked: false,
+      lastReplyAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+      lastReplyAuthorId: '1',
+      lastReplyAuthorName: 'Demo User',
+      createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+  ],
+  forumPosts: [
+    {
+      id: 'post-1',
+      threadId: 'thread-1',
+      parentPostId: null,
+      content: 'I\'ve found that creating video tutorials works really well for XMEV Bot promotion.',
+      authorId: '2',
+      authorName: 'User Two',
+      authorAvatar: null,
+      exhorts: 5,
+      isEdited: false,
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    },
+  ],
+  forumTags: [
+    { id: 'tag-1', name: 'strategy', description: 'Marketing strategies', color: '#3b82f6', threadCount: 15, createdAt: new Date().toISOString() },
+    { id: 'tag-2', name: 'xmev-bot', description: 'XMEV Bot related', color: '#10b981', threadCount: 8, createdAt: new Date().toISOString() },
+    { id: 'tag-3', name: 'promotion', description: 'Promotion tips', color: '#f59e0b', threadCount: 12, createdAt: new Date().toISOString() },
+    { id: 'tag-4', name: 'welcome', description: 'Welcome threads', color: '#8b5cf6', threadCount: 5, createdAt: new Date().toISOString() },
+  ],
+  forumExhorts: [],
+  alliances: [
+    {
+      id: 'alliance-1',
+      name: 'XMEV Trading Masters',
+      description: 'Elite group focused on promoting XMEV Trading Bot with proven strategies and high conversion rates.',
+      productId: '1',
+      productIds: ['1'],
+      leaderId: '1',
+      leaderName: 'Demo User',
+      leaderEmail: 'demo@bitnexus.com',
+      leaderAvatar: null,
+      status: 'active',
+      forumId: 'forum-1',
+      chatId: 'chat-1',
+      metrics: {
+        totalSales: 125000,
+        teamVolume: 89000,
+        activeMembers: 24,
+        totalEarnings: 18750,
+        conversionRate: 3.2,
+        averageOrderValue: 1250,
+        lastActivityAt: new Date().toISOString(),
+      },
+      memberCount: 24,
+      createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    {
+      id: 'alliance-2',
+      name: 'CyberX Analytics Team',
+      description: 'Dedicated team promoting CyberX Analytics platform with comprehensive training and support.',
+      productId: '2',
+      productIds: ['2'],
+      leaderId: '2',
+      leaderName: 'User Two',
+      leaderEmail: 'user2@bitnexus.com',
+      leaderAvatar: null,
+      status: 'recruiting',
+      forumId: 'forum-2',
+      chatId: 'chat-2',
+      metrics: {
+        totalSales: 85000,
+        teamVolume: 62000,
+        activeMembers: 18,
+        totalEarnings: 10200,
+        conversionRate: 2.8,
+        averageOrderValue: 950,
+        lastActivityAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+      },
+      memberCount: 18,
+      createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+  ],
+  allianceMembers: [
+    {
+      id: 'member-1',
+      allianceId: 'alliance-1',
+      userId: '1',
+      userName: 'Demo User',
+      userEmail: 'demo@bitnexus.com',
+      avatar: null,
+      role: 'leader',
+      tier: 'Tier 4',
+      volume: 25000,
+      earnings: 3750,
+      status: 'active',
+      joinedAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString(),
+      lastActivityAt: new Date().toISOString(),
+    },
+    {
+      id: 'member-2',
+      allianceId: 'alliance-2',
+      userId: '2',
+      userName: 'User Two',
+      userEmail: 'user2@bitnexus.com',
+      avatar: null,
+      role: 'leader',
+      tier: 'Tier 3',
+      volume: 18000,
+      earnings: 2160,
+      status: 'active',
+      joinedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString(),
+      lastActivityAt: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
+    },
+  ],
   dashboard: {
     nxcBalance: 1250.50,
     dailyROI: 1.2,
@@ -265,7 +482,11 @@ const authenticateToken = (req, res, next) => {
     }
 
     // Attach full user and profile to request
-    req.userData = user;
+    req.userData = {
+      ...user,
+      role: user.role || decoded.role || 'affiliate_marketer',
+      isSuperAdmin: user.isSuperAdmin || decoded.isSuperAdmin || false,
+    };
     req.userProfile = user.profile;
     req.tenantId = decoded.tenantId || user.tenantId;
     
@@ -367,6 +588,106 @@ app.post(`${API_PREFIX}/auth/login`, async (req, res) => {
       isSuperAdmin: user.isSuperAdmin || false,
       tenantId: effectiveTenantId,
       profile: user.profile,
+    },
+    token,
+  });
+});
+
+// Register
+app.post(`${API_PREFIX}/auth/register`, async (req, res) => {
+  const { email, password, name, tenantId } = req.body;
+
+  // Validate input
+  if (!email || !password) {
+    return res.status(400).json({ error: 'Email and password are required' });
+  }
+
+  // Check if user already exists
+  const existingUser = mockData.users.find(u => u.email === email);
+  if (existingUser) {
+    return res.status(409).json({ error: 'User with this email already exists' });
+  }
+
+  // Validate tenant
+  const requestedTenantId = tenantId || 'tenant-1';
+  const tenant = mockData.tenants.find(t => t.id === requestedTenantId);
+  if (!tenant) {
+    return res.status(404).json({ error: 'Tenant not found' });
+  }
+
+  // Hash password
+  const hashedPassword = await bcrypt.hash(password, 10);
+
+  // Create new user
+  const newUserId = `user-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const username = email.split('@')[0];
+  
+  const newUser = {
+    id: newUserId,
+    email,
+    name: name || username,
+    password: hashedPassword,
+    role: 'newbie', // Default role for new users
+    tenantId: requestedTenantId,
+    isSuperAdmin: false,
+    profile: {
+      id: `profile-${newUserId}`,
+      userId: newUserId,
+      tenantId: requestedTenantId,
+      username,
+      avatar: null,
+      bio: null,
+      phoneNumber: null,
+      email,
+      address: null,
+      website: null,
+      company: null,
+      jobTitle: null,
+      socialLinks: {},
+      walletAddress: null,
+      paymentMethods: [],
+      twoFactorEnabled: false,
+      notificationsEnabled: true,
+      emailNotifications: true,
+      smsNotifications: false,
+      timezone: 'UTC',
+      locale: 'en-US',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    },
+    activityLog: [],
+  };
+
+  mockData.users.push(newUser);
+
+  // Track registration activity
+  trackActivity('user_registered', newUserId, requestedTenantId, {
+    method: 'email',
+    ipAddress: req.ip,
+    userAgent: req.get('user-agent'),
+  });
+
+  // Generate JWT token
+  const token = jwt.sign(
+    {
+      userId: newUserId,
+      email,
+      tenantId: requestedTenantId,
+      profileId: newUser.profile.id,
+    },
+    JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+
+  res.status(201).json({
+    user: {
+      id: newUserId,
+      email,
+      name: newUser.name,
+      role: newUser.role,
+      isSuperAdmin: false,
+      tenantId: requestedTenantId,
+      profile: newUser.profile,
     },
     token,
   });
@@ -549,6 +870,187 @@ app.get(`${API_PREFIX}/products/:id`, authenticateToken, (req, res) => {
   res.json({ product });
 });
 
+// ==================== PRODUCT SCRAPING & GRADING ====================
+
+// Scraping jobs storage (in-memory)
+const scrapingJobs = {};
+
+// Start product scraping job
+app.post(`${API_PREFIX}/products/scrape`, authenticateToken, async (req, res) => {
+  // Track activity
+  trackActivity('product_scrape_initiated', req.user.userId, req.tenantId, {
+    productId: req.body.productId,
+  });
+
+  const { productId, productUrl, productName, config } = req.body;
+
+  if (!productId) {
+    return res.status(400).json({ error: 'Product ID is required' });
+  }
+
+  // Find product
+  const product = mockData.products.find(p => p.id === productId);
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  // Create scraping job
+  const jobId = `job-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  const job = {
+    id: jobId,
+    productId,
+    productUrl: productUrl || product.baseUrl,
+    status: 'pending',
+    startedAt: new Date().toISOString(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  scrapingJobs[jobId] = job;
+
+  // Start scraping asynchronously
+  (async () => {
+    try {
+      job.status = 'running';
+      job.updatedAt = new Date().toISOString();
+
+      // Scrape product information
+      const scrapedData = await scrapeProductInfo(
+        productName || product.name,
+        productUrl || product.baseUrl
+      );
+
+      // Calculate grade from scraped data
+      const existingMetrics = {
+        conversionRate: product.conversionRate,
+        averageCommission: product.commissionRate * 10, // Estimate
+        clickThroughRate: product.clickThroughRate,
+        totalSales: product.totalSales,
+      };
+
+      const gradeResult = calculateGradeFromScrapedData(scrapedData, existingMetrics);
+
+      // Update product with scraped data and new grade
+      product.scrapedData = scrapedData;
+      product.grade = gradeResult.grade;
+      product.gradeCalculatedAt = new Date().toISOString();
+      product.gradeConfidence = gradeResult.confidence;
+      product.gradeFactors = gradeResult.factors;
+      product.updatedAt = new Date().toISOString();
+
+      // Update job
+      job.status = 'completed';
+      job.completedAt = new Date().toISOString();
+      job.scrapedData = scrapedData;
+      job.gradeCalculated = gradeResult.grade;
+      job.updatedAt = new Date().toISOString();
+
+      // Track activity
+      trackActivity('product_scrape_completed', req.user.userId, req.tenantId, {
+        productId,
+        jobId,
+        grade: gradeResult.grade,
+        confidence: gradeResult.confidence,
+      });
+    } catch (error) {
+      job.status = 'failed';
+      job.error = error.message;
+      job.updatedAt = new Date().toISOString();
+
+      // Track activity
+      trackActivity('product_scrape_failed', req.user.userId, req.tenantId, {
+        productId,
+        jobId,
+        error: error.message,
+      });
+    }
+  })();
+
+  res.json({
+    success: true,
+    jobId,
+    message: 'Scraping job started',
+  });
+});
+
+// Get scraping job status
+app.get(`${API_PREFIX}/products/scrape/:jobId`, authenticateToken, (req, res) => {
+  const job = scrapingJobs[req.params.jobId];
+  if (!job) {
+    return res.status(404).json({ error: 'Scraping job not found' });
+  }
+
+  res.json({
+    success: true,
+    job,
+  });
+});
+
+// Get product grade (calculated from scraped data)
+app.get(`${API_PREFIX}/products/:id/grade`, authenticateToken, (req, res) => {
+  const product = mockData.products.find(p => p.id === req.params.id);
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  if (!product.scrapedData) {
+    return res.status(400).json({
+      error: 'Product has not been scraped yet. Please scrape the product first.',
+    });
+  }
+
+  res.json({
+    success: true,
+    grade: product.grade,
+    factors: product.gradeFactors || {},
+    confidence: product.gradeConfidence || 0,
+    scrapedData: product.scrapedData,
+  });
+});
+
+// Update product grade manually (admin only)
+app.put(`${API_PREFIX}/products/:id/grade`, authenticateToken, (req, res) => {
+  // Check if user is admin or super admin
+  const user = mockData.users.find(u => u.id === req.user.userId);
+  if (!user || (user.role !== 'super_admin' && user.role !== 'admin')) {
+    return res.status(403).json({ error: 'Only admins can update product grades manually' });
+  }
+
+  const product = mockData.products.find(p => p.id === req.params.id);
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  const { grade, reason } = req.body;
+
+  if (!grade || !['S', 'A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'F'].includes(grade)) {
+    return res.status(400).json({ error: 'Invalid grade' });
+  }
+
+  // Update product grade
+  product.grade = grade;
+  product.gradeCalculatedAt = new Date().toISOString();
+  product.updatedAt = new Date().toISOString();
+
+  // Track activity
+  trackActivity('product_grade_updated', req.user.userId, req.tenantId, {
+    productId: req.params.id,
+    grade,
+    reason,
+    updatedBy: user.email,
+  });
+
+  res.json({
+    success: true,
+    message: 'Product grade updated successfully',
+    product: {
+      id: product.id,
+      name: product.name,
+      grade: product.grade,
+    },
+  });
+});
+
 // ==================== AFFILIATE LINKS ====================
 
 app.get(`${API_PREFIX}/affiliate/links`, authenticateToken, (req, res) => {
@@ -564,12 +1066,120 @@ app.get(`${API_PREFIX}/affiliate/links`, authenticateToken, (req, res) => {
   res.json(userLinks);
 });
 
+// Helper function to find active base link for product
+function findActiveBaseLink(productId) {
+  const activeBaseLinks = mockData.baseAffiliateLinks.filter(
+    baseLink => baseLink.productId === productId && baseLink.status === 'active'
+  );
+  if (activeBaseLinks.length === 0) return null;
+  
+  // If rotation enabled, select link with lowest usage
+  const rotationEnabled = activeBaseLinks.filter(link => link.rotationEnabled);
+  if (rotationEnabled.length > 0) {
+    return rotationEnabled.reduce((lowest, current) => 
+      current.currentUses < lowest.currentUses ? current : lowest
+    );
+  }
+  
+  return activeBaseLinks[0];
+}
+
+// Helper function to check if base link needs rotation
+function checkBaseLinkRotation(baseLink) {
+  if (!baseLink.rotationEnabled || !baseLink.maxUses) return false;
+  
+  // Check if max uses reached
+  if (baseLink.currentUses >= baseLink.maxUses) return true;
+  
+  // Check if threshold reached
+  if (baseLink.rotationThreshold) {
+    const threshold = Math.floor((baseLink.maxUses * baseLink.rotationThreshold) / 100);
+    if (baseLink.currentUses >= threshold) {
+      // Check if next link exists, if not, trigger creation
+      const nextLink = mockData.baseAffiliateLinks.find(
+        link => link.productId === baseLink.productId && 
+                link.id !== baseLink.id && 
+                link.status === 'active'
+      );
+      return !nextLink; // Return true if no next link exists (needs creation)
+    }
+  }
+  
+  return false;
+}
+
+// Helper function to generate new invite code
+function generateInviteCode() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < 8; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
 app.post(`${API_PREFIX}/affiliate/links`, authenticateToken, (req, res) => {
-  const { productId, customUrl, tags } = req.body;
+  const { productId, customParams, tags, notes } = req.body;
   
   const product = mockData.products.find(p => p.id === productId);
   if (!product) {
     return res.status(404).json({ error: 'Product not found' });
+  }
+  
+  // Find active base link for product
+  let baseLink = findActiveBaseLink(productId);
+  
+  // Check if base link needs rotation
+  if (baseLink && checkBaseLinkRotation(baseLink)) {
+    // Mark as depleted and find/create next link
+    baseLink.status = 'depleted';
+    baseLink.updatedAt = new Date().toISOString();
+    
+    // Try to find another active base link
+    const nextBaseLink = findActiveBaseLink(productId);
+    if (!nextBaseLink && product.supportsRotation) {
+      // Auto-create new base link if rotation enabled
+      const newInviteCode = generateInviteCode();
+      const newBaseLink = {
+        id: `base-link-${Date.now()}`,
+        productId,
+        url: `${product.baseUrl}?inviteCode=${newInviteCode}`,
+        inviteCode: newInviteCode,
+        baseUrl: product.baseUrl,
+        rotationEnabled: true,
+        maxUses: product.defaultMaxUses || 100,
+        currentUses: 0,
+        rotationThreshold: 80,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      mockData.baseAffiliateLinks.push(newBaseLink);
+      baseLink = newBaseLink;
+    } else if (nextBaseLink) {
+      baseLink = nextBaseLink;
+    } else {
+      return res.status(503).json({ error: 'No active base affiliate links available for this product' });
+    }
+  }
+  
+  // Build user link URL from base link
+  let userLinkUrl;
+  if (baseLink) {
+    userLinkUrl = baseLink.url;
+    // Add UTM parameters if provided
+    if (customParams) {
+      const urlObj = new URL(userLinkUrl);
+      if (customParams.utm_source) urlObj.searchParams.set('utm_source', customParams.utm_source);
+      if (customParams.utm_medium) urlObj.searchParams.set('utm_medium', customParams.utm_medium);
+      if (customParams.utm_campaign) urlObj.searchParams.set('utm_campaign', customParams.utm_campaign);
+      if (customParams.utm_term) urlObj.searchParams.set('utm_term', customParams.utm_term);
+      if (customParams.utm_content) urlObj.searchParams.set('utm_content', customParams.utm_content);
+      userLinkUrl = urlObj.toString();
+    }
+  } else {
+    // Fallback for products without base links
+    userLinkUrl = `https://bitnexus.com/ref/${Date.now()}`;
   }
   
   const newLink = {
@@ -578,16 +1188,28 @@ app.post(`${API_PREFIX}/affiliate/links`, authenticateToken, (req, res) => {
     tenantId: req.tenantId,
     productId,
     productName: product.name,
-    url: `https://bitnexus.com/ref/${newLink.id}`,
-    shortUrl: `bitnexus.com/r/${newLink.id.slice(-8)}`,
+    baseLinkId: baseLink?.id,
+    url: userLinkUrl,
+    shortUrl: `bitnexus.com/r/${Date.now().toString(36)}`,
     status: 'active',
     createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    customParams: customParams || {},
     stats: {
       clicks: 0,
       conversions: 0,
       commission: 0,
+      conversionRate: 0,
+      epc: 0,
     },
-    customUrl,
+    inviteCode: baseLink?.inviteCode,
+    baseUrl: baseLink?.baseUrl || product.baseUrl,
+    rotationEnabled: baseLink?.rotationEnabled || false,
+    maxUses: baseLink?.maxUses,
+    currentUses: 0,
+    rotationThreshold: baseLink?.rotationThreshold,
+    autoRotate: true,
+    notes: notes || null,
     tags: tags || [],
   };
   
@@ -598,6 +1220,7 @@ app.post(`${API_PREFIX}/affiliate/links`, authenticateToken, (req, res) => {
     linkId: newLink.id,
     productId,
     productName: product.name,
+    baseLinkId: baseLink?.id,
   });
   
   res.status(201).json(newLink);
@@ -683,6 +1306,257 @@ app.post(`${API_PREFIX}/affiliate/links/:id/archive`, authenticateToken, (req, r
   }
 });
 
+// ==================== BASE AFFILIATE LINKS (Super Admin/Team Leader) ====================
+
+// Helper to check if user can manage base links
+function canManageBaseLinks(userData, productId) {
+  // Super Admin can manage all base links
+  if (userData.isSuperAdmin) return true;
+  
+  // Team Leaders can manage base links for products in their alliances
+  if (userData.role === 'team_leader') {
+    // Check if user is leader of an alliance that uses this product
+    const userAlliances = mockData.alliances.filter(
+      alliance => alliance.leaderId === userData.id && 
+                  (alliance.productId === productId || alliance.productIds?.includes(productId))
+    );
+    return userAlliances.length > 0;
+  }
+  
+  return false;
+}
+
+// Get all base links for a product
+app.get(`${API_PREFIX}/products/:id/base-links`, authenticateToken, (req, res) => {
+  const productId = req.params.id;
+  const product = mockData.products.find(p => p.id === productId);
+  
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+  
+  // Super Admin can see all, others need permission
+  if (!req.userData.isSuperAdmin && !canManageBaseLinks(req.userData, productId)) {
+    return res.status(403).json({ error: 'Access denied. Only Super Admins and Team Leaders can view base links.' });
+  }
+  
+  const baseLinks = mockData.baseAffiliateLinks.filter(link => link.productId === productId);
+  
+  // Track activity
+  trackActivity('base_affiliate_links_viewed', req.user.userId, req.tenantId, {
+    productId,
+    count: baseLinks.length,
+  });
+  
+  res.json({ baseLinks });
+});
+
+// Get single base link
+app.get(`${API_PREFIX}/base-links/:id`, authenticateToken, (req, res) => {
+  const baseLink = mockData.baseAffiliateLinks.find(link => link.id === req.params.id);
+  
+  if (!baseLink) {
+    return res.status(404).json({ error: 'Base link not found' });
+  }
+  
+  // Check permissions
+  if (!req.userData.isSuperAdmin && !canManageBaseLinks(req.userData, baseLink.productId)) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+  
+  res.json(baseLink);
+});
+
+// Create base link (Super Admin/Team Leader)
+app.post(`${API_PREFIX}/products/:id/base-links`, authenticateToken, (req, res) => {
+  const productId = req.params.id;
+  const { url, inviteCode, baseUrl, rotationEnabled, maxUses, rotationThreshold } = req.body;
+  
+  const product = mockData.products.find(p => p.id === productId);
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+  
+  // Check permissions
+  if (!req.userData.isSuperAdmin && !canManageBaseLinks(req.userData, productId)) {
+    return res.status(403).json({ error: 'Only Super Admins and Team Leaders can create base links' });
+  }
+  
+  // Generate invite code if not provided and product uses invite codes
+  let finalInviteCode = inviteCode;
+  if (!finalInviteCode && product.affiliateLinkType === 'invite_code') {
+    finalInviteCode = generateInviteCode();
+  }
+  
+  // Build URL
+  let finalUrl = url;
+  if (!finalUrl && product.baseUrl) {
+    if (finalInviteCode) {
+      finalUrl = `${product.baseUrl}?inviteCode=${finalInviteCode}`;
+    } else {
+      finalUrl = product.baseUrl;
+    }
+  }
+  
+  const newBaseLink = {
+    id: `base-link-${Date.now()}`,
+    productId,
+    url: finalUrl,
+    inviteCode: finalInviteCode,
+    baseUrl: baseUrl || product.baseUrl,
+    rotationEnabled: rotationEnabled !== undefined ? rotationEnabled : (product.supportsRotation || false),
+    maxUses: maxUses || product.defaultMaxUses || null,
+    currentUses: 0,
+    rotationThreshold: rotationThreshold || 80,
+    status: 'active',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  
+  mockData.baseAffiliateLinks.push(newBaseLink);
+  
+  // Track activity
+  trackActivity('base_affiliate_link_created', req.user.userId, req.tenantId, {
+    baseLinkId: newBaseLink.id,
+    productId,
+    inviteCode: finalInviteCode,
+  });
+  
+  res.status(201).json(newBaseLink);
+});
+
+// Update base link (Super Admin/Team Leader)
+app.put(`${API_PREFIX}/base-links/:id`, authenticateToken, (req, res) => {
+  const baseLink = mockData.baseAffiliateLinks.find(link => link.id === req.params.id);
+  
+  if (!baseLink) {
+    return res.status(404).json({ error: 'Base link not found' });
+  }
+  
+  // Check permissions
+  if (!req.userData.isSuperAdmin && !canManageBaseLinks(req.userData, baseLink.productId)) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+  
+  const { url, inviteCode, rotationEnabled, maxUses, rotationThreshold, status } = req.body;
+  
+  if (url !== undefined) baseLink.url = url;
+  if (inviteCode !== undefined) baseLink.inviteCode = inviteCode;
+  if (rotationEnabled !== undefined) baseLink.rotationEnabled = rotationEnabled;
+  if (maxUses !== undefined) baseLink.maxUses = maxUses;
+  if (rotationThreshold !== undefined) baseLink.rotationThreshold = rotationThreshold;
+  if (status !== undefined) baseLink.status = status;
+  baseLink.updatedAt = new Date().toISOString();
+  
+  // Track activity
+  trackActivity('base_affiliate_link_updated', req.user.userId, req.tenantId, {
+    baseLinkId: baseLink.id,
+    productId: baseLink.productId,
+  });
+  
+  res.json(baseLink);
+});
+
+// Delete base link (Super Admin/Team Leader)
+app.delete(`${API_PREFIX}/base-links/:id`, authenticateToken, (req, res) => {
+  const index = mockData.baseAffiliateLinks.findIndex(link => link.id === req.params.id);
+  
+  if (index === -1) {
+    return res.status(404).json({ error: 'Base link not found' });
+  }
+  
+  const baseLink = mockData.baseAffiliateLinks[index];
+  
+  // Check permissions
+  if (!req.userData.isSuperAdmin && !canManageBaseLinks(req.userData, baseLink.productId)) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+  
+  // Check if base link is in use
+  const linksUsingBase = mockData.affiliateLinks.filter(link => link.baseLinkId === baseLink.id);
+  if (linksUsingBase.length > 0) {
+    return res.status(409).json({ 
+      error: 'Cannot delete base link. It is currently in use by user links.',
+      linksUsingBase: linksUsingBase.length,
+    });
+  }
+  
+  mockData.baseAffiliateLinks.splice(index, 1);
+  
+  // Track activity
+  trackActivity('base_affiliate_link_deleted', req.user.userId, req.tenantId, {
+    baseLinkId: baseLink.id,
+    productId: baseLink.productId,
+  });
+  
+  res.status(204).send();
+});
+
+// Manually trigger rotation (Super Admin/Team Leader)
+app.post(`${API_PREFIX}/base-links/:id/rotate`, authenticateToken, (req, res) => {
+  const baseLink = mockData.baseAffiliateLinks.find(link => link.id === req.params.id);
+  
+  if (!baseLink) {
+    return res.status(404).json({ error: 'Base link not found' });
+  }
+  
+  // Check permissions
+  if (!req.userData.isSuperAdmin && !canManageBaseLinks(req.userData, baseLink.productId)) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+  
+  const product = mockData.products.find(p => p.id === baseLink.productId);
+  
+  // Mark current as depleted
+  baseLink.status = 'depleted';
+  baseLink.updatedAt = new Date().toISOString();
+  
+  // Create new base link
+  const newInviteCode = generateInviteCode();
+  const newBaseLink = {
+    id: `base-link-${Date.now()}`,
+    productId: baseLink.productId,
+    url: `${baseLink.baseUrl}?inviteCode=${newInviteCode}`,
+    inviteCode: newInviteCode,
+    baseUrl: baseLink.baseUrl,
+    rotationEnabled: baseLink.rotationEnabled,
+    maxUses: baseLink.maxUses,
+    currentUses: 0,
+    rotationThreshold: baseLink.rotationThreshold,
+    status: 'active',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+  
+  mockData.baseAffiliateLinks.push(newBaseLink);
+  
+  // Update all user links using the old base link
+  const userLinksToUpdate = mockData.affiliateLinks.filter(link => link.baseLinkId === baseLink.id);
+  userLinksToUpdate.forEach(userLink => {
+    userLink.baseLinkId = newBaseLink.id;
+    userLink.inviteCode = newInviteCode;
+    // Update URL
+    const urlObj = new URL(userLink.url);
+    urlObj.searchParams.set('inviteCode', newInviteCode);
+    userLink.url = urlObj.toString();
+    userLink.updatedAt = new Date().toISOString();
+  });
+  
+  // Track activity
+  trackActivity('base_affiliate_link_rotated', req.user.userId, req.tenantId, {
+    oldBaseLinkId: baseLink.id,
+    newBaseLinkId: newBaseLink.id,
+    productId: baseLink.productId,
+    userLinksUpdated: userLinksToUpdate.length,
+  });
+  
+  res.json({
+    oldBaseLink: baseLink,
+    newBaseLink,
+    userLinksUpdated: userLinksToUpdate.length,
+  });
+});
+
 // ==================== DASHBOARD ====================
 
 app.get(`${API_PREFIX}/dashboard`, authenticateToken, (req, res) => {
@@ -702,15 +1576,402 @@ app.get(`${API_PREFIX}/dashboard`, authenticateToken, (req, res) => {
 
 // ==================== ALLIANCE ====================
 
-app.get(`${API_PREFIX}/alliance`, authenticateToken, (req, res) => {
-  res.json({
-    tier: 4,
-    tierProgress: 78,
-    totalMembers: 1247,
-    activeMembers: 892,
-    totalEarnings: 12500.50,
-    downline: [],
+// Get all alliances (user can be member of multiple)
+app.get(`${API_PREFIX}/alliances`, authenticateToken, (req, res) => {
+  // Filter alliances by tenant and user membership
+  const userAlliances = mockData.alliances.filter(alliance => {
+    // Check if user is a member of this alliance
+    const isMember = mockData.allianceMembers.some(
+      member => member.allianceId === alliance.id && member.userId === req.user.userId
+    );
+    return isMember;
   });
+
+  // Track activity
+  trackActivity('alliances_listed', req.user.userId, req.tenantId, {
+    count: userAlliances.length,
+  });
+
+  res.json({ alliances: userAlliances });
+});
+
+// Get alliance by ID
+app.get(`${API_PREFIX}/alliances/:id`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is a member
+  const isMember = mockData.allianceMembers.some(
+    member => member.allianceId === alliance.id && member.userId === req.user.userId
+  );
+  if (!isMember && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  // Track activity
+  trackActivity('alliance_viewed', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+  });
+
+  res.json(alliance);
+});
+
+// Create alliance (Team Leaders only)
+app.post(`${API_PREFIX}/alliances`, authenticateToken, (req, res) => {
+  const { name, description, productId, productIds } = req.body;
+
+  // Check if user is Team Leader
+  if (req.userData.role !== 'team_leader' && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only Team Leaders can create alliances' });
+  }
+
+  const newAlliance = {
+    id: `alliance-${Date.now()}`,
+    name,
+    description,
+    productId,
+    productIds: productIds || [productId],
+    leaderId: req.user.userId,
+    leaderName: req.userData.name || 'Unknown',
+    leaderEmail: req.userData.email,
+    leaderAvatar: req.userProfile?.avatar || null,
+    status: 'recruiting',
+    forumId: `forum-${Date.now()}`,
+    chatId: `chat-${Date.now()}`,
+    metrics: {
+      totalSales: 0,
+      teamVolume: 0,
+      activeMembers: 1,
+      totalEarnings: 0,
+      conversionRate: 0,
+      averageOrderValue: 0,
+      lastActivityAt: new Date().toISOString(),
+    },
+    memberCount: 1,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  mockData.alliances.push(newAlliance);
+
+  // Add creator as leader member
+  const leaderMember = {
+    id: `member-${Date.now()}`,
+    allianceId: newAlliance.id,
+    userId: req.user.userId,
+    userName: req.userData.name || 'Unknown',
+    userEmail: req.userData.email,
+    avatar: req.userProfile?.avatar || null,
+    role: 'leader',
+    tier: 'Tier 1',
+    volume: 0,
+    earnings: 0,
+    status: 'active',
+    joinedAt: new Date().toISOString(),
+    lastActivityAt: new Date().toISOString(),
+  };
+  mockData.allianceMembers.push(leaderMember);
+
+  // Track activity
+  trackActivity('alliance_created', req.user.userId, req.tenantId, {
+    allianceId: newAlliance.id,
+    name,
+    productId,
+  });
+
+  res.status(201).json(newAlliance);
+});
+
+// Update alliance (Team Leader only)
+app.put(`${API_PREFIX}/alliances/:id`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is the leader or Super Admin
+  if (alliance.leaderId !== req.user.userId && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only the alliance leader can update this alliance' });
+  }
+
+  Object.assign(alliance, req.body, {
+    updatedAt: new Date().toISOString(),
+  });
+
+  // Track activity
+  trackActivity('alliance_updated', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+    fields: Object.keys(req.body),
+  });
+
+  res.json(alliance);
+});
+
+// Delete alliance (Team Leader only)
+app.delete(`${API_PREFIX}/alliances/:id`, authenticateToken, (req, res) => {
+  const allianceIndex = mockData.alliances.findIndex(a => a.id === req.params.id);
+  if (allianceIndex === -1) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  const alliance = mockData.alliances[allianceIndex];
+
+  // Check if user is the leader or Super Admin
+  if (alliance.leaderId !== req.user.userId && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only the alliance leader can delete this alliance' });
+  }
+
+  // Remove alliance and all members
+  mockData.alliances.splice(allianceIndex, 1);
+  mockData.allianceMembers = mockData.allianceMembers.filter(
+    member => member.allianceId !== req.params.id
+  );
+
+  // Track activity
+  trackActivity('alliance_deleted', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+  });
+
+  res.status(204).send();
+});
+
+// Join alliance
+app.post(`${API_PREFIX}/alliances/:id/join`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  if (alliance.status !== 'active' && alliance.status !== 'recruiting') {
+    return res.status(400).json({ error: 'Alliance is not accepting new members' });
+  }
+
+  // Check if already a member
+  const existingMember = mockData.allianceMembers.find(
+    member => member.allianceId === req.params.id && member.userId === req.user.userId
+  );
+  if (existingMember) {
+    return res.status(400).json({ error: 'Already a member of this alliance' });
+  }
+
+  const newMember = {
+    id: `member-${Date.now()}`,
+    allianceId: req.params.id,
+    userId: req.user.userId,
+    userName: req.userData.name || 'Unknown',
+    userEmail: req.userData.email,
+    avatar: req.userProfile?.avatar || null,
+    role: 'member',
+    tier: 'Tier 1',
+    volume: 0,
+    earnings: 0,
+    status: 'active',
+    joinedAt: new Date().toISOString(),
+    lastActivityAt: new Date().toISOString(),
+  };
+
+  mockData.allianceMembers.push(newMember);
+  alliance.memberCount += 1;
+  alliance.metrics.activeMembers += 1;
+
+  // Track activity
+  trackActivity('alliance_joined', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+  });
+
+  res.status(201).json({ member: newMember });
+});
+
+// Leave alliance
+app.post(`${API_PREFIX}/alliances/:id/leave`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is the leader
+  if (alliance.leaderId === req.user.userId) {
+    return res.status(400).json({ error: 'Alliance leader cannot leave. Transfer leadership or delete alliance.' });
+  }
+
+  const memberIndex = mockData.allianceMembers.findIndex(
+    member => member.allianceId === req.params.id && member.userId === req.user.userId
+  );
+  if (memberIndex === -1) {
+    return res.status(404).json({ error: 'Not a member of this alliance' });
+  }
+
+  mockData.allianceMembers.splice(memberIndex, 1);
+  alliance.memberCount -= 1;
+  alliance.metrics.activeMembers -= 1;
+
+  // Track activity
+  trackActivity('alliance_left', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+  });
+
+  res.status(204).send();
+});
+
+// Get alliance members
+app.get(`${API_PREFIX}/alliances/:id/members`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is a member
+  const isMember = mockData.allianceMembers.some(
+    member => member.allianceId === req.params.id && member.userId === req.user.userId
+  );
+  if (!isMember && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  const members = mockData.allianceMembers.filter(
+    member => member.allianceId === req.params.id
+  );
+
+  res.json({ members });
+});
+
+// Add member to alliance (Team Leader only)
+app.post(`${API_PREFIX}/alliances/:id/members`, authenticateToken, (req, res) => {
+  const { userId } = req.body;
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is the leader or Super Admin
+  if (alliance.leaderId !== req.user.userId && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only the alliance leader can add members' });
+  }
+
+  const targetUser = mockData.users.find(u => u.id === userId);
+  if (!targetUser) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  // Check if already a member
+  const existingMember = mockData.allianceMembers.find(
+    member => member.allianceId === req.params.id && member.userId === userId
+  );
+  if (existingMember) {
+    return res.status(400).json({ error: 'User is already a member' });
+  }
+
+  const newMember = {
+    id: `member-${Date.now()}`,
+    allianceId: req.params.id,
+    userId,
+    userName: targetUser.name || 'Unknown',
+    userEmail: targetUser.email,
+    avatar: targetUser.profile?.avatar || null,
+    role: 'member',
+    tier: 'Tier 1',
+    volume: 0,
+    earnings: 0,
+    status: 'active',
+    joinedAt: new Date().toISOString(),
+    lastActivityAt: new Date().toISOString(),
+  };
+
+  mockData.allianceMembers.push(newMember);
+  alliance.memberCount += 1;
+  alliance.metrics.activeMembers += 1;
+
+  // Track activity
+  trackActivity('alliance_member_added', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+    memberId: userId,
+  });
+
+  res.status(201).json({ member: newMember });
+});
+
+// Remove member from alliance (Team Leader only)
+app.delete(`${API_PREFIX}/alliances/:id/members/:memberId`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is the leader or Super Admin
+  if (alliance.leaderId !== req.user.userId && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only the alliance leader can remove members' });
+  }
+
+  const memberIndex = mockData.allianceMembers.findIndex(
+    member => member.id === req.params.memberId && member.allianceId === req.params.id
+  );
+  if (memberIndex === -1) {
+    return res.status(404).json({ error: 'Member not found' });
+  }
+
+  mockData.allianceMembers.splice(memberIndex, 1);
+  alliance.memberCount -= 1;
+  alliance.metrics.activeMembers -= 1;
+
+  // Track activity
+  trackActivity('alliance_member_removed', req.user.userId, req.tenantId, {
+    allianceId: req.params.id,
+    memberId: req.params.memberId,
+  });
+
+  res.status(204).send();
+});
+
+// Get alliance metrics
+app.get(`${API_PREFIX}/alliances/:id/metrics`, authenticateToken, (req, res) => {
+  const alliance = mockData.alliances.find(a => a.id === req.params.id);
+  if (!alliance) {
+    return res.status(404).json({ error: 'Alliance not found' });
+  }
+
+  // Check if user is a member
+  const isMember = mockData.allianceMembers.some(
+    member => member.allianceId === req.params.id && member.userId === req.user.userId
+  );
+  if (!isMember && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  res.json(alliance.metrics);
+});
+
+// Legacy endpoint: Get user's primary alliance data
+app.get(`${API_PREFIX}/alliance`, authenticateToken, (req, res) => {
+  // Get user's first alliance or create default response
+  const userAlliance = mockData.alliances.find(alliance => {
+    return mockData.allianceMembers.some(
+      member => member.allianceId === alliance.id && member.userId === req.user.userId
+    );
+  });
+
+  if (userAlliance) {
+    const members = mockData.allianceMembers.filter(m => m.allianceId === userAlliance.id);
+    res.json({
+      id: userAlliance.id,
+      name: userAlliance.name,
+      members: members,
+      totalVolume: userAlliance.metrics.teamVolume,
+      totalEarnings: userAlliance.metrics.totalEarnings,
+      currentTier: 'Tier 4',
+      tierProgress: 78,
+    });
+  } else {
+    res.json({
+      tier: 1,
+      tierProgress: 0,
+      totalMembers: 0,
+      activeMembers: 0,
+      totalEarnings: 0,
+      downline: [],
+    });
+  }
 });
 
 // ==================== ARENA ====================
@@ -785,10 +2046,593 @@ app.get(`${API_PREFIX}/academy/events`, authenticateToken, (req, res) => {
 
 // ==================== FORUM ====================
 
+// Get all forums
+app.get(`${API_PREFIX}/forums`, authenticateToken, (req, res) => {
+  // Filter forums by user's alliance memberships
+  const userAllianceIds = mockData.allianceMembers
+    .filter(m => m.userId === req.user.userId)
+    .map(m => m.allianceId);
+  
+  const userForums = mockData.forums.filter(forum => 
+    userAllianceIds.includes(forum.allianceId) || req.userData.isSuperAdmin
+  );
+
+  res.json({ forums: userForums });
+});
+
+// Get forum by ID
+app.get(`${API_PREFIX}/forums/:id`, authenticateToken, (req, res) => {
+  const forum = mockData.forums.find(f => f.id === req.params.id);
+  if (!forum) {
+    return res.status(404).json({ error: 'Forum not found' });
+  }
+
+  // Check if user has access (member of alliance or Super Admin)
+  const hasAccess = mockData.allianceMembers.some(
+    m => m.allianceId === forum.allianceId && m.userId === req.user.userId
+  ) || req.userData.isSuperAdmin;
+
+  if (!hasAccess) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  res.json(forum);
+});
+
+// Get all threads with filters
 app.get(`${API_PREFIX}/forum/threads`, authenticateToken, (req, res) => {
+  const { allianceId, forumId, tag, authorId, category, sort = 'recent' } = req.query;
+  
+  let threads = [...mockData.forumThreads];
+
+  // Filter by alliance
+  if (allianceId) {
+    threads = threads.filter(t => t.allianceId === allianceId);
+  }
+
+  // Filter by forum
+  if (forumId) {
+    threads = threads.filter(t => t.forumId === forumId);
+  }
+
+  // Filter by tag
+  if (tag) {
+    threads = threads.filter(t => t.tags.includes(tag));
+  }
+
+  // Filter by author
+  if (authorId) {
+    threads = threads.filter(t => t.authorId === authorId);
+  }
+
+  // Filter by category
+  if (category) {
+    threads = threads.filter(t => t.category === category);
+  }
+
+  // Sort
+  if (sort === 'recent') {
+    threads.sort((a, b) => new Date(b.lastReplyAt || b.createdAt) - new Date(a.lastReplyAt || a.createdAt));
+  } else if (sort === 'popular') {
+    threads.sort((a, b) => b.views - a.views);
+  } else if (sort === 'exhorts') {
+    threads.sort((a, b) => b.exhorts - a.exhorts);
+  } else if (sort === 'replies') {
+    threads.sort((a, b) => b.replies - a.replies);
+  }
+
+  // Check access - only show threads from forums user has access to
+  const userAllianceIds = mockData.allianceMembers
+    .filter(m => m.userId === req.user.userId)
+    .map(m => m.allianceId);
+  
+  threads = threads.filter(t => 
+    !t.allianceId || userAllianceIds.includes(t.allianceId) || req.userData.isSuperAdmin
+  );
+
+  // Track activity
+  trackActivity('forum_threads_listed', req.user.userId, req.tenantId, {
+    filters: { allianceId, forumId, tag, category },
+    count: threads.length,
+  });
+
+  res.json({ threads });
+});
+
+// Get thread by ID
+app.get(`${API_PREFIX}/forum/threads/:id`, authenticateToken, (req, res) => {
+  const thread = mockData.forumThreads.find(t => t.id === req.params.id);
+  if (!thread) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  // Check access
+  const hasAccess = !thread.allianceId || mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId
+  ) || req.userData.isSuperAdmin;
+
+  if (!hasAccess) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  // Increment views
+  thread.views += 1;
+
+  // Track activity
+  trackActivity('forum_thread_viewed', req.user.userId, req.tenantId, {
+    threadId: req.params.id,
+  });
+
+  res.json(thread);
+});
+
+// Create thread
+app.post(`${API_PREFIX}/forum/threads`, authenticateToken, (req, res) => {
+  const { forumId, allianceId, title, content, tags = [], category } = req.body;
+
+  if (!forumId || !title || !content) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+
+  // Check if user has access to forum
+  const forum = mockData.forums.find(f => f.id === forumId);
+  if (!forum) {
+    return res.status(404).json({ error: 'Forum not found' });
+  }
+
+  const hasAccess = mockData.allianceMembers.some(
+    m => m.allianceId === forum.allianceId && m.userId === req.user.userId
+  ) || req.userData.isSuperAdmin;
+
+  if (!hasAccess) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  const newThread = {
+    id: `thread-${Date.now()}`,
+    forumId,
+    allianceId: allianceId || forum.allianceId,
+    title,
+    content,
+    authorId: req.user.userId,
+    authorName: req.userData.name || 'Unknown',
+    authorAvatar: req.userProfile?.avatar || null,
+    tags,
+    category: category || 'General',
+    exhorts: 0,
+    replies: 0,
+    views: 0,
+    isPinned: false,
+    isLocked: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  mockData.forumThreads.push(newThread);
+  forum.threadCount += 1;
+
+  // Track activity
+  trackActivity('forum_thread_created', req.user.userId, req.tenantId, {
+    threadId: newThread.id,
+    forumId,
+    allianceId: newThread.allianceId,
+  });
+
+  res.status(201).json(newThread);
+});
+
+// Update thread
+app.put(`${API_PREFIX}/forum/threads/:id`, authenticateToken, (req, res) => {
+  const thread = mockData.forumThreads.find(t => t.id === req.params.id);
+  if (!thread) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  // Check if user is author or Team Leader/Super Admin
+  const isAuthor = thread.authorId === req.user.userId;
+  const isTeamLeader = mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId && m.role === 'leader'
+  );
+
+  if (!isAuthor && !isTeamLeader && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Permission denied' });
+  }
+
+  Object.assign(thread, req.body, {
+    updatedAt: new Date().toISOString(),
+  });
+
+  // Track activity
+  trackActivity('forum_thread_updated', req.user.userId, req.tenantId, {
+    threadId: req.params.id,
+  });
+
+  res.json(thread);
+});
+
+// Delete thread
+app.delete(`${API_PREFIX}/forum/threads/:id`, authenticateToken, (req, res) => {
+  const threadIndex = mockData.forumThreads.findIndex(t => t.id === req.params.id);
+  if (threadIndex === -1) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  const thread = mockData.forumThreads[threadIndex];
+
+  // Check if user is author or Team Leader/Super Admin
+  const isAuthor = thread.authorId === req.user.userId;
+  const isTeamLeader = mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId && m.role === 'leader'
+  );
+
+  if (!isAuthor && !isTeamLeader && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Permission denied' });
+  }
+
+  // Remove thread and all its posts
+  mockData.forumThreads.splice(threadIndex, 1);
+  mockData.forumPosts = mockData.forumPosts.filter(p => p.threadId !== req.params.id);
+
+  // Update forum counts
+  const forum = mockData.forums.find(f => f.id === thread.forumId);
+  if (forum) {
+    forum.threadCount -= 1;
+    forum.postCount -= mockData.forumPosts.filter(p => p.threadId === req.params.id).length;
+  }
+
+  // Track activity
+  trackActivity('forum_thread_deleted', req.user.userId, req.tenantId, {
+    threadId: req.params.id,
+  });
+
+  res.status(204).send();
+});
+
+// Pin thread (Team Leader/Moderator only)
+app.post(`${API_PREFIX}/forum/threads/:id/pin`, authenticateToken, (req, res) => {
+  const thread = mockData.forumThreads.find(t => t.id === req.params.id);
+  if (!thread) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  // Check if user is Team Leader or Super Admin
+  const isTeamLeader = mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId && m.role === 'leader'
+  );
+
+  if (!isTeamLeader && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only team leaders can pin threads' });
+  }
+
+  thread.isPinned = !thread.isPinned;
+
+  res.json(thread);
+});
+
+// Lock thread (Team Leader/Moderator only)
+app.post(`${API_PREFIX}/forum/threads/:id/lock`, authenticateToken, (req, res) => {
+  const thread = mockData.forumThreads.find(t => t.id === req.params.id);
+  if (!thread) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  // Check if user is Team Leader or Super Admin
+  const isTeamLeader = mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId && m.role === 'leader'
+  );
+
+  if (!isTeamLeader && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only team leaders can lock threads' });
+  }
+
+  thread.isLocked = !thread.isLocked;
+
+  res.json(thread);
+});
+
+// Get posts for thread
+app.get(`${API_PREFIX}/forum/threads/:id/posts`, authenticateToken, (req, res) => {
+  const thread = mockData.forumThreads.find(t => t.id === req.params.id);
+  if (!thread) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  // Check access
+  const hasAccess = !thread.allianceId || mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId
+  ) || req.userData.isSuperAdmin;
+
+  if (!hasAccess) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  const posts = mockData.forumPosts.filter(p => p.threadId === req.params.id);
+  
+  // Sort by creation date (oldest first for conversation flow)
+  posts.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+  res.json({ posts });
+});
+
+// Create post (reply)
+app.post(`${API_PREFIX}/forum/threads/:id/posts`, authenticateToken, (req, res) => {
+  const { content, parentPostId } = req.body;
+  const thread = mockData.forumThreads.find(t => t.id === req.params.id);
+  
+  if (!thread) {
+    return res.status(404).json({ error: 'Thread not found' });
+  }
+
+  if (thread.isLocked) {
+    return res.status(400).json({ error: 'Thread is locked' });
+  }
+
+  // Check access
+  const hasAccess = !thread.allianceId || mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId
+  ) || req.userData.isSuperAdmin;
+
+  if (!hasAccess) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
+
+  const newPost = {
+    id: `post-${Date.now()}`,
+    threadId: req.params.id,
+    parentPostId: parentPostId || null,
+    content,
+    authorId: req.user.userId,
+    authorName: req.userData.name || 'Unknown',
+    authorAvatar: req.userProfile?.avatar || null,
+    exhorts: 0,
+    isEdited: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  mockData.forumPosts.push(newPost);
+  thread.replies += 1;
+  thread.lastReplyAt = new Date().toISOString();
+  thread.lastReplyAuthorId = req.user.userId;
+  thread.lastReplyAuthorName = req.userData.name || 'Unknown';
+
+  // Update forum post count
+  const forum = mockData.forums.find(f => f.id === thread.forumId);
+  if (forum) {
+    forum.postCount += 1;
+  }
+
+  // Track activity
+  trackActivity('forum_post_created', req.user.userId, req.tenantId, {
+    postId: newPost.id,
+    threadId: req.params.id,
+  });
+
+  res.status(201).json(newPost);
+});
+
+// Update post
+app.put(`${API_PREFIX}/forum/posts/:id`, authenticateToken, (req, res) => {
+  const post = mockData.forumPosts.find(p => p.id === req.params.id);
+  if (!post) {
+    return res.status(404).json({ error: 'Post not found' });
+  }
+
+  // Check if user is author or Team Leader/Super Admin
+  const isAuthor = post.authorId === req.user.userId;
+  const thread = mockData.forumThreads.find(t => t.id === post.threadId);
+  const isTeamLeader = thread && mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId && m.role === 'leader'
+  );
+
+  if (!isAuthor && !isTeamLeader && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Permission denied' });
+  }
+
+  post.content = req.body.content;
+  post.isEdited = true;
+  post.editedAt = new Date().toISOString();
+  post.updatedAt = new Date().toISOString();
+
+  // Track activity
+  trackActivity('forum_post_updated', req.user.userId, req.tenantId, {
+    postId: req.params.id,
+  });
+
+  res.json(post);
+});
+
+// Delete post
+app.delete(`${API_PREFIX}/forum/posts/:id`, authenticateToken, (req, res) => {
+  const postIndex = mockData.forumPosts.findIndex(p => p.id === req.params.id);
+  if (postIndex === -1) {
+    return res.status(404).json({ error: 'Post not found' });
+  }
+
+  const post = mockData.forumPosts[postIndex];
+  const thread = mockData.forumThreads.find(t => t.id === post.threadId);
+
+  // Check if user is author or Team Leader/Super Admin
+  const isAuthor = post.authorId === req.user.userId;
+  const isTeamLeader = thread && mockData.allianceMembers.some(
+    m => m.allianceId === thread.allianceId && m.userId === req.user.userId && m.role === 'leader'
+  );
+
+  if (!isAuthor && !isTeamLeader && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Permission denied' });
+  }
+
+  mockData.forumPosts.splice(postIndex, 1);
+
+  // Update thread reply count
+  if (thread) {
+    thread.replies = Math.max(0, thread.replies - 1);
+  }
+
+  // Update forum post count
+  if (thread) {
+    const forum = mockData.forums.find(f => f.id === thread.forumId);
+    if (forum) {
+      forum.postCount = Math.max(0, forum.postCount - 1);
+    }
+  }
+
+  // Track activity
+  trackActivity('forum_post_deleted', req.user.userId, req.tenantId, {
+    postId: req.params.id,
+  });
+
+  res.status(204).send();
+});
+
+// Exhort (like) thread or post
+app.post(`${API_PREFIX}/forum/exhort`, authenticateToken, (req, res) => {
+  const { targetType, targetId } = req.body;
+
+  if (!targetType || !targetId) {
+    return res.status(400).json({ error: 'Missing required fields' });
+  }
+
+  // Check if already exhorted
+  const existingExhort = mockData.forumExhorts.find(
+    e => e.userId === req.user.userId && e.targetType === targetType && e.targetId === targetId
+  );
+
+  if (existingExhort) {
+    return res.status(400).json({ error: 'Already exhorted' });
+  }
+
+  const newExhort = {
+    id: `exhort-${Date.now()}`,
+    userId: req.user.userId,
+    targetType,
+    targetId,
+    createdAt: new Date().toISOString(),
+  };
+
+  mockData.forumExhorts.push(newExhort);
+
+  // Update exhort count
+  if (targetType === 'thread') {
+    const thread = mockData.forumThreads.find(t => t.id === targetId);
+    if (thread) {
+      thread.exhorts += 1;
+    }
+  } else if (targetType === 'post') {
+    const post = mockData.forumPosts.find(p => p.id === targetId);
+    if (post) {
+      post.exhorts += 1;
+    }
+  }
+
+  // Track activity
+  trackActivity('forum_exhort_added', req.user.userId, req.tenantId, {
+    targetType,
+    targetId,
+  });
+
+  res.status(201).json(newExhort);
+});
+
+// Remove exhort
+app.delete(`${API_PREFIX}/forum/exhort/:id`, authenticateToken, (req, res) => {
+  const exhortIndex = mockData.forumExhorts.findIndex(e => e.id === req.params.id);
+  if (exhortIndex === -1) {
+    return res.status(404).json({ error: 'Exhort not found' });
+  }
+
+  const exhort = mockData.forumExhorts[exhortIndex];
+
+  // Check if user owns this exhort
+  if (exhort.userId !== req.user.userId && !req.userData.isSuperAdmin) {
+    return res.status(403).json({ error: 'Permission denied' });
+  }
+
+  mockData.forumExhorts.splice(exhortIndex, 1);
+
+  // Update exhort count
+  if (exhort.targetType === 'thread') {
+    const thread = mockData.forumThreads.find(t => t.id === exhort.targetId);
+    if (thread) {
+      thread.exhorts = Math.max(0, thread.exhorts - 1);
+    }
+  } else if (exhort.targetType === 'post') {
+    const post = mockData.forumPosts.find(p => p.id === exhort.targetId);
+    if (post) {
+      post.exhorts = Math.max(0, post.exhorts - 1);
+    }
+  }
+
+  res.status(204).send();
+});
+
+// Get all tags
+app.get(`${API_PREFIX}/forum/tags`, authenticateToken, (req, res) => {
+  res.json({ tags: mockData.forumTags });
+});
+
+// Search forum
+app.get(`${API_PREFIX}/forum/search`, authenticateToken, (req, res) => {
+  const { query, allianceId, forumId, tag } = req.query;
+
+  if (!query) {
+    return res.status(400).json({ error: 'Search query required' });
+  }
+
+  let threads = [...mockData.forumThreads];
+  let posts = [...mockData.forumPosts];
+
+  // Filter by alliance
+  if (allianceId) {
+    threads = threads.filter(t => t.allianceId === allianceId);
+  }
+
+  // Filter by forum
+  if (forumId) {
+    threads = threads.filter(t => t.forumId === forumId);
+  }
+
+  // Filter by tag
+  if (tag) {
+    threads = threads.filter(t => t.tags.includes(tag));
+  }
+
+  // Search in threads
+  const searchLower = query.toLowerCase();
+  threads = threads.filter(t => 
+    t.title.toLowerCase().includes(searchLower) || 
+    t.content.toLowerCase().includes(searchLower)
+  );
+
+  // Search in posts
+  posts = posts.filter(p => 
+    p.content.toLowerCase().includes(searchLower)
+  );
+
+  // Filter posts by thread access
+  const userAllianceIds = mockData.allianceMembers
+    .filter(m => m.userId === req.user.userId)
+    .map(m => m.allianceId);
+  
+  threads = threads.filter(t => 
+    !t.allianceId || userAllianceIds.includes(t.allianceId) || req.userData.isSuperAdmin
+  );
+
+  posts = posts.filter(p => {
+    const thread = mockData.forumThreads.find(t => t.id === p.threadId);
+    return !thread || !thread.allianceId || userAllianceIds.includes(thread.allianceId) || req.userData.isSuperAdmin;
+  });
+
+  // Track activity
+  trackActivity('forum_searched', req.user.userId, req.tenantId, {
+    query,
+    results: threads.length + posts.length,
+  });
+
   res.json({
-    threads: [],
-    total: 0,
+    threads,
+    posts,
+    total: threads.length + posts.length,
   });
 });
 

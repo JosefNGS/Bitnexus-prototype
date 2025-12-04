@@ -205,6 +205,75 @@ export function clearAllCaches() {
 }
 ```
 
+## User Profiles
+
+### Profile Structure
+
+Every user has a comprehensive profile that includes:
+
+**Contact Information:**
+- Phone number
+- Email (can differ from user account email)
+- Address (street, city, state, postal code, country)
+
+**Professional Information:**
+- Website
+- Company
+- Job title
+
+**Social & Financial:**
+- Social media links (Twitter, LinkedIn, etc.)
+- Cryptocurrency wallet address
+- Payment methods (bank accounts, PayPal, crypto wallets, etc.)
+
+**Security & Preferences:**
+- Two-factor authentication status
+- Notification preferences (email, SMS)
+
+**Localization:**
+- Timezone
+- Locale
+
+### Profile Management
+
+- Profiles are automatically created on first login
+- All profile data is tenant-scoped
+- Users can update their profiles through the Profile page
+- Profile fields support privacy controls (public, tenant-only, private)
+
+## User Roles
+
+The system supports the following user roles:
+
+1. **Super Admin** (Developers/System Owners Only)
+   - System-wide access to all tenants and data
+   - Full administrative control
+   - Requires 2FA
+
+2. **Admin**
+   - Tenant management within assigned tenants
+   - User management and content moderation
+   - Requires 2FA
+
+3. **Network Builder**
+   - Organization and product management
+   - Multi-alliance view and analytics
+
+4. **Team Leader**
+   - Alliance creation and management
+   - Team member management
+   - Forum moderation
+
+5. **Affiliate Marketer**
+   - Content creation and affiliate link generation
+   - Social media posting
+   - Contact management and outreach
+
+6. **Newbie**
+   - Limited access for new users
+   - Guided onboarding experience
+   - Can upgrade to Affiliate Marketer after onboarding
+
 ## Best Practices
 
 1. **Always Include Tenant Context**: All API calls must include tenant ID.
@@ -213,6 +282,8 @@ export function clearAllCaches() {
 4. **Clear on Switch**: Clear all cached data when switching tenants.
 5. **Persist Selection**: Store current tenant in localStorage.
 6. **Handle Errors**: Show clear errors when tenant access is denied.
+7. **Profile Completeness**: Encourage users to complete their profiles for better experience.
+8. **Role-Based Access**: Always check user roles before allowing actions.
 
 ## Security Considerations
 
@@ -226,4 +297,8 @@ export function clearAllCaches() {
 - [Architecture](./architecture.md)
 - [API Integration](./api-integration.md)
 - [State Management](./state-management.md)
+
+---
+
+**Last Updated**: December 4, 2025
 

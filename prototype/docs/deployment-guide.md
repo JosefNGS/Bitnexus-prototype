@@ -316,3 +316,7 @@ Before going live:
 - [Architecture](./architecture.md)
 - [RULES.md](../RULES.md) - Section 15: Netlify Deployment
 
+---
+
+**Last Updated**: December 4, 2025
+

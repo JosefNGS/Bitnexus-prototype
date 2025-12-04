@@ -26,39 +26,60 @@ The **first deployment** of this prototype serves as a **comprehensive education
 ## Documentation Structure
 
 ### Core Documentation
+
 - **[Architecture](./architecture.md)** - System architecture, design patterns, and technical decisions
 - **[Folder Structure](./folder-structure.md)** - Detailed project structure and organization
 - **[Component Guide](./component-guide.md)** - Component patterns, structure, and best practices
 
 ### Development
+
 - **[Development Guide](./development-guide.md)** - Setup, workflow, and development practices
 - **[State Management](./state-management.md)** - State management patterns and Context API usage
 - **[Styling Guide](./styling-guide.md)** - Design system, Tailwind usage, and Nexus OS styling
 
 ### Integration & Deployment
+
 - **[API Integration](./api-integration.md)** - Backend API communication patterns and contracts
+- **[API Integrations](./api-integrations.md)** - External API integrations (multi-product, multi-platform, social media, etc.)
 - **[Deployment Guide](./deployment-guide.md)** - Netlify deployment and production setup
 - **[Development Server](./development-server.md)** - Self-hosting server with mock APIs for testing
+- **[n8n Integrations](./n8n-integrations.md)** - n8n workflow automation integration guide
+- **[Build Plan](./build-plan.md)** - Comprehensive production build plan with all phases and requirements
 
 ### Educational & Onboarding
+
 - **[Educational Guide](./educational-guide.md)** - Educational mission, content structure, and onboarding flows
 - **[Academy System](./academy-system.md)** - Academy features, Zoom meetings, courses, and learning content
-- **[Multi-Tenant Architecture](./multi-tenant.md)** - Multi-tenant support and tenant management
+- **[Multi-Tenant Architecture](./multi-tenant.md)** - Multi-tenant support, tenant management, user profiles, and roles
 - **[Desktop Interface](./desktop-interface.md)** - Desktop-specific layouts and interactions
 
+### System Features
+
+- **[Alliance System](./alliance-system.md)** - Product-focused groups with team leaders, member management, forums, and metrics
+- **[Forum System](./forum-system.md)** - Fully functional forum with threads, replies, tags, search, and alliance integration
+- **[Permissions System](./permissions-system.md)** - Role-based access control with granular permissions for all features
+- **[Product Scraping & Grading](./product-scraping.md)** - Automated product information scraping and grading system
+- **[Potential Repositories](./potential-repos.md)** - GitHub repositories and libraries for forum, chat, and alliance features
+
 ### Critical Features
-- **[Affiliate Link Management & Tracking](./affiliate-links.md)** - **CRITICAL**: Complete affiliate link generation, tracking, and analytics system
+
+- **[Affiliate Link Management & Tracking](./affiliate-links.md)** - **CRITICAL**: Complete affiliate link generation, tracking, and analytics system with base affiliate link management and automatic rotation
+- **[Alliance System](./alliance-system.md)** - Product-focused groups with team leaders, member management, forums, and metrics
+- **[Forum System](./forum-system.md)** - Fully functional forum with threads, replies, tags, search, and alliance integration
+- **[User Profiles](./user-profiles.md)** - Comprehensive user profiles with contact info, addresses, payment methods, and preferences
 
 ## Quick Start
 
 ### Option 1: With Development Server (Recommended for Testing)
 
 1. **Install React dependencies:**
+
    ```bash
    npm install
    ```
 
 2. **Start the mock API server:**
+
    ```bash
    cd server
    npm install
@@ -66,37 +87,44 @@ The **first deployment** of this prototype serves as a **comprehensive education
    ```
 
 3. **Configure React app** (create `.env` in prototype root):
-   ```
+
+   ```env
    VITE_API_URL=http://localhost:3001
    ```
 
 4. **Start React dev server** (in another terminal):
+
    ```bash
    npm run dev
    ```
 
 5. **Login with demo credentials:**
+
    - Email: `demo@bitnexus.com`
    - Password: `demo123`
 
 ### Option 2: With Real Backend
 
 1. **Install dependencies:**
+
    ```bash
    npm install
    ```
 
 2. **Configure API URL** in `.env`:
-   ```
+
+   ```env
    VITE_API_URL=https://your-backend-api.com
    ```
 
 3. **Start development server:**
+
    ```bash
    npm run dev
    ```
 
 4. **Build for production:**
+
    ```bash
    npm run build
    ```
@@ -108,6 +136,9 @@ The **first deployment** of this prototype serves as a **comprehensive education
 - **API-Based**: All backend communication via REST/WebSocket APIs
 - **Type Safety**: Full TypeScript coverage for type safety
 - **Design System**: Consistent Nexus OS design system throughout
+- **Multi-Tenant**: Full multi-tenant support with tenant isolation
+- **Role-Based Access**: Seven user roles (Super Admin, Admin, Network Builder, Team Leader, Affiliate Marketer, Newbie, Free User)
+- **Comprehensive Profiles**: User profiles include contact info, addresses, payment methods, and preferences
 
 ## Tech Stack
 
@@ -131,6 +162,19 @@ This is a **production-ready prototype** application. All features connect to re
 
 ---
 
-**Last Updated**: 2024  
+**Last Updated**: December 4, 2025  
 **Version**: 1.0
 
+## Documentation Index Maintenance
+
+**CRITICAL**: This index file tracks ALL documentation in the `prototype/docs/` directory. When creating new documentation files:
+
+1. **Add Entry**: Add a new entry to the appropriate category above
+2. **Include Path**: Use relative path format `./filename.md`
+3. **Add Description**: Provide a brief description of the document's contents
+4. **Update Date**: Update "Last Updated" date when index is modified
+5. **Cross-Reference**: Add links to related documentation if needed
+
+**Agent Discovery**: Agents use this index to discover all available documentation. Ensure all documentation files are listed here.
+
+**MANDATORY Documentation Updates**: When ANY changes are made to code, features, or system behavior, agents MUST update rules and documentation. This is not optional—it is a required part of every change. See `../RULES.md` Section 0.0.0.3 and Section 30.2 for detailed requirements.

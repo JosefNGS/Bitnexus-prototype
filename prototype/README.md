@@ -40,3 +40,9 @@ npm run build
 - All pages are currently stubs and need to be implemented
 - The `@getmocha/users-service` package may need to be configured or replaced with your actual auth service
 
+---
+
+**Last Updated**: December 4, 2025
+
+For detailed documentation, see [prototype/docs/index.md](./docs/index.md) and [prototype/RULES.md](./RULES.md).
+

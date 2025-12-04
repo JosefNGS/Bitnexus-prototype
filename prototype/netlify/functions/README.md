@@ -163,3 +163,9 @@ All function executions should be tracked in user activity logs:
 - Success/failure status
 - Timestamp
 
+---
+
+**Last Updated**: December 4, 2025
+
+For detailed Netlify Functions documentation, see [../docs/deployment-guide.md](../docs/deployment-guide.md) and [../RULES.md](../RULES.md).
+

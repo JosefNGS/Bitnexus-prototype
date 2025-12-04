@@ -1,6 +1,6 @@
-## BitNexus – Engineering & Documentation Rules
+# BitNexus – Engineering & Documentation Rules
 
-### 1. Architecture Rules
+## 1. Architecture Rules
 
 - **Primary backend**: **Elixir/Phoenix**  
   - All core domains (auth, users, bots, marketplace, alliance, payments, messaging, analytics, notifications) live in the Phoenix umbrella apps.  
@@ -16,7 +16,8 @@
     - Deployment configuration (Netlify for prototype, separate for Elixir)
     - Git repository structure (if using monorepo, maintain clear boundaries)
   - **Folder structure example**:
-    ```
+
+    ```text
     BitNexus/
     ├── prototype/          # React/TypeScript prototype (standalone)
     │   ├── src/
@@ -28,6 +29,7 @@
     │   └── mix.exs
     └── docs/               # Shared documentation only
     ```
+
   - **Communication**: Prototype and Elixir apps communicate via well-defined API contracts (REST, GraphQL, or WebSocket protocols).
   - **No direct imports**: Prototype code must never import Elixir modules or vice versa.
 
@@ -115,4 +117,8 @@
 
 These should be resolved and recorded here before building those subsystems at full scale.
 
+---
 
+**Last Updated**: December 4, 2025
+
+**Note**: For prototype-specific rules and mandatory documentation update requirements, see `prototype/RULES.md` Section 0.0.0.3 and Section 30.2.

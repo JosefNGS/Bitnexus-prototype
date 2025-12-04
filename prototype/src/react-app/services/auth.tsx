@@ -1,5 +1,16 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User } from '@/react-app/types';
+import { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
+import { 
+  User, 
+  LoginResponse, 
+  RegisterRequest, 
+  PasswordResetRequest, 
+  PasswordResetVerifyRequest,
+  PasswordResetSubmitRequest,
+  EmailVerifyRequest,
+  TwoFactorSetup,
+  TwoFactorVerifyRequest,
+  Session
+} from '@/react-app/types';
 import { apiClient } from './api';
 import { API_ENDPOINTS, STORAGE_KEYS } from '@/react-app/constants';
 
@@ -7,20 +18,72 @@ interface AuthContextType {
   user: User | null;
   isPending: boolean;
   isSuperAdmin: boolean;
-  login: (email: string, password: string, tenantId?: string) => Promise<void>;
-  logout: () => void;
+  login: (email: string, password: string, tenantId?: string, twoFactorCode?: string) => Promise<void>;
+  register: (data: RegisterRequest) => Promise<void>;
+  logout: () => Promise<void>;
   exchangeCodeForSessionToken: () => Promise<void>;
   refreshToken: () => Promise<void>;
+  // Password Reset
+  requestPasswordReset: (data: PasswordResetRequest) => Promise<void>;
+  verifyPasswordResetToken: (data: PasswordResetVerifyRequest) => Promise<boolean>;
+  resetPassword: (data: PasswordResetSubmitRequest) => Promise<void>;
+  // Email Verification
+  requestEmailVerification: () => Promise<void>;
+  verifyEmail: (data: EmailVerifyRequest) => Promise<void>;
+  // Two-Factor Authentication
+  setup2FA: () => Promise<TwoFactorSetup>;
+  enable2FA: (code: string) => Promise<void>;
+  disable2FA: (code: string) => Promise<void>;
+  verify2FA: (data: TwoFactorVerifyRequest) => Promise<void>;
+  // Session Management
+  getSessions: () => Promise<Session[]>;
+  revokeSession: (sessionId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// Token refresh interval (refresh 5 minutes before expiry)
+const TOKEN_REFRESH_INTERVAL = 15 * 60 * 1000; // 15 minutes
+const TOKEN_EXPIRY_BUFFER = 5 * 60 * 1000; // 5 minutes
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isPending, setIsPending] = useState(true);
+  const refreshIntervalRef = useRef<NodeJS.Timeout | null>(null);
   
   // Super Admin check - only for developers/system owners
   const isSuperAdmin = user?.isSuperAdmin === true || user?.role === 'super_admin';
+
+  // Setup automatic token refresh
+  useEffect(() => {
+    const setupTokenRefresh = () => {
+      // Clear existing interval
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+      }
+
+      // Only setup refresh if user is logged in
+      if (user) {
+        refreshIntervalRef.current = setInterval(async () => {
+          try {
+            await refreshToken();
+          } catch (error) {
+            console.error('Automatic token refresh failed:', error);
+            // If refresh fails, logout user
+            await logout();
+          }
+        }, TOKEN_REFRESH_INTERVAL);
+      }
+    };
+
+    setupTokenRefresh();
+
+    return () => {
+      if (refreshIntervalRef.current) {
+        clearInterval(refreshIntervalRef.current);
+      }
+    };
+  }, [user]);
 
   useEffect(() => {
     // Check for existing session
@@ -37,9 +100,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(response.data));
           }
         } catch (error) {
-          // Token invalid, clear storage
-          localStorage.removeItem(STORAGE_KEYS.TOKEN);
-          localStorage.removeItem(STORAGE_KEYS.USER);
+          // Token invalid, try to refresh
+          try {
+            await refreshToken();
+            const retryResponse = await apiClient.get<User>(API_ENDPOINTS.AUTH_ME);
+            if (retryResponse.data) {
+              setUser(retryResponse.data);
+              localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(retryResponse.data));
+            }
+          } catch (refreshError) {
+            // Refresh failed, clear storage
+            localStorage.removeItem(STORAGE_KEYS.TOKEN);
+            localStorage.removeItem(STORAGE_KEYS.USER);
+            localStorage.removeItem(STORAGE_KEYS.TENANT_ID);
+          }
         }
       } else if (storedUser) {
         // Fallback to stored user if no token

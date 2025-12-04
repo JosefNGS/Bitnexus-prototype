@@ -145,3 +145,9 @@ Ensure `CORS_ORIGIN` in `.env` matches your React app's URL.
 ### Authentication Fails
 Check that you're using the correct demo credentials or create a new user in `mockData`.
 
+---
+
+**Last Updated**: December 4, 2025
+
+For detailed server documentation, see [../docs/development-server.md](../docs/development-server.md).
+

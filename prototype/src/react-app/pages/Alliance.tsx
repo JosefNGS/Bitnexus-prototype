@@ -1,4 +1,4 @@
-import { Users, TrendingUp, Video, ExternalLink, DollarSign, HelpCircle } from "lucide-react";
+import { Users, TrendingUp, Video, ExternalLink, HelpCircle } from "lucide-react";
 
 import { useState } from "react";
 
