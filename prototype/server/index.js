@@ -2668,14 +2668,74 @@ app.get(`${API_PREFIX}/profile`, authenticateToken, (req, res) => {
   });
 });
 
+// Update user role (Admin/Super Admin only)
+app.put(`${API_PREFIX}/users/:userId/role`, authenticateToken, (req, res) => {
+  const { role } = req.body;
+  const validRoles = ['super_admin', 'admin', 'network_builder', 'team_leader', 'affiliate_marketer', 'newbie', 'free_user'];
+  
+  if (!validRoles.includes(role)) {
+    return res.status(400).json({ error: 'Invalid role' });
+  }
+
+  // Check if requester is admin or super admin
+  const requester = mockData.users.find(u => u.id === req.user.userId);
+  if (!requester || (!requester.isSuperAdmin && requester.role !== 'admin')) {
+    return res.status(403).json({ error: 'Only admins can assign roles' });
+  }
+
+  // Super Admin role can only be assigned by Super Admins
+  if (role === 'super_admin' && !requester.isSuperAdmin) {
+    return res.status(403).json({ error: 'Only Super Admins can assign Super Admin role' });
+  }
+
+  const targetUser = mockData.users.find(u => u.id === req.params.userId);
+  if (!targetUser) {
+    return res.status(404).json({ error: 'User not found' });
+  }
+
+  // Update role
+  const oldRole = targetUser.role;
+  targetUser.role = role;
+
+  // If role is admin or super_admin, require 2FA
+  if ((role === 'admin' || role === 'super_admin') && targetUser.profile) {
+    targetUser.profile.twoFactorEnabled = true;
+  }
+
+  // Track activity
+  trackActivity('user_role_updated', req.user.userId, req.tenantId, {
+    targetUserId: req.params.userId,
+    oldRole,
+    newRole: role,
+    updatedBy: requester.email,
+  });
+
+  res.json({
+    success: true,
+    user: {
+      id: targetUser.id,
+      email: targetUser.email,
+      role: targetUser.role,
+    },
+  });
+});
+
 app.put(`${API_PREFIX}/profile`, authenticateToken, (req, res) => {
   const user = mockData.users.find(u => u.id === req.user.userId);
   if (!user) {
     return res.status(404).json({ error: 'User not found' });
   }
 
-  // Update profile
+  // Update profile with all comprehensive fields
   if (user.profile) {
+    // Update address with formatted string if all fields provided
+    if (req.body.address) {
+      const addr = req.body.address;
+      if (addr.street && addr.city && addr.state && addr.postalCode && addr.country) {
+        addr.formatted = `${addr.street}, ${addr.city}, ${addr.state} ${addr.postalCode}, ${addr.country}`;
+      }
+    }
+
     Object.assign(user.profile, req.body, {
       updatedAt: new Date().toISOString(),
     });

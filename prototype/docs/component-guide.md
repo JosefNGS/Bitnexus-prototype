@@ -295,6 +295,230 @@ Use design system classes from `tailwind.config.js`:
 </div>
 ```
 
+## Reusable Component Library
+
+The BitNexus prototype includes a comprehensive reusable component library located in `src/react-app/components/`. All components are exported from `src/react-app/components/index.ts` for easy imports.
+
+### Available Components
+
+#### Button Component
+Reusable button with multiple variants and states.
+
+```tsx
+import { Button } from '@/react-app/components';
+
+// Primary button
+<Button variant="primary" onClick={handleClick}>
+  Submit
+</Button>
+
+// Secondary button with loading state
+<Button variant="secondary" loading={isLoading} onClick={handleClick}>
+  Process
+</Button>
+
+// Button with icon
+<Button variant="primary" icon={<Icon />} iconRight={<Arrow />}>
+  Continue
+</Button>
+```
+
+**Props:**
+- `variant`: 'primary' | 'secondary' | 'tertiary' (default: 'primary')
+- `size`: 'sm' | 'md' | 'lg' (default: 'md')
+- `loading`: boolean - Shows spinner and disables button
+- `icon`: ReactNode - Icon before label
+- `iconRight`: ReactNode - Icon after label
+- `fullWidth`: boolean - Full width button
+- Standard button HTML attributes
+
+#### Card Component
+Flexible card container with multiple variants.
+
+```tsx
+import { Card, MetricCard } from '@/react-app/components';
+
+// Standard card
+<Card>
+  <Card header={<h3>Title</h3>} footer={<Button>Action</Button>}>
+    Content here
+  </Card>
+</Card>
+
+// Metric card
+<MetricCard
+  title="Total Clicks"
+  value="1,247"
+  icon={<Icon />}
+  trend="up"
+  trendValue="+12%"
+/>
+```
+
+**Props:**
+- `variant`: 'standard' | 'metric' | 'elevated' (default: 'standard')
+- `padding`: 'none' | 'sm' | 'md' | 'lg' (default: 'md')
+- `borderColor`: 'purple' | 'cyan' | 'gray' (default: 'purple')
+- `header`: ReactNode - Optional header content
+- `footer`: ReactNode - Optional footer content
+
+#### Input Components
+Form input components with validation and error states.
+
+```tsx
+import { Input, Textarea, Select } from '@/react-app/components';
+
+// Text input with error
+<Input
+  label="Email"
+  type="email"
+  value={email}
+  onChange={(e) => setEmail(e.target.value)}
+  error={errors.email}
+  helperText="Enter your email address"
+/>
+
+// Textarea
+<Textarea
+  label="Description"
+  rows={4}
+  value={description}
+  onChange={(e) => setDescription(e.target.value)}
+/>
+
+// Select dropdown
+<Select
+  label="Status"
+  options={[
+    { value: 'active', label: 'Active' },
+    { value: 'inactive', label: 'Inactive' },
+  ]}
+  value={status}
+  onChange={(e) => setStatus(e.target.value)}
+/>
+```
+
+#### Modal Component
+Accessible modal dialog with backdrop and keyboard support.
+
+```tsx
+import { Modal } from '@/react-app/components';
+
+<Modal
+  isOpen={showModal}
+  onClose={() => setShowModal(false)}
+  title="Confirm Action"
+  size="md"
+>
+  <p>Are you sure you want to proceed?</p>
+  
+  <Modal footer={
+    <>
+      <Button variant="secondary" onClick={() => setShowModal(false)}>
+        Cancel
+      </Button>
+      <Button variant="primary" onClick={handleConfirm}>
+        Confirm
+      </Button>
+    </>
+  } />
+</Modal>
+```
+
+**Props:**
+- `isOpen`: boolean - Controls modal visibility
+- `onClose`: () => void - Close callback
+- `title`: string - Modal title
+- `size`: 'sm' | 'md' | 'lg' | 'xl' | 'full' (default: 'md')
+- `closeOnBackdropClick`: boolean (default: true)
+- `closeOnEscape`: boolean (default: true)
+- `showCloseButton`: boolean (default: true)
+- `footer`: ReactNode - Optional footer content
+
+#### Toast/Notification Component
+Toast notifications for user feedback.
+
+```tsx
+import { ToastContainer, type Toast } from '@/react-app/components';
+
+// In your component
+const [toasts, setToasts] = useState<Toast[]>([]);
+
+const showToast = (message: string, type: ToastType) => {
+  const toast: Toast = {
+    id: Date.now().toString(),
+    message,
+    type,
+    duration: 5000,
+  };
+  setToasts([...toasts, toast]);
+};
+
+const dismissToast = (id: string) => {
+  setToasts(toasts.filter(t => t.id !== id));
+};
+
+// In render
+<ToastContainer toasts={toasts} onDismiss={dismissToast} />
+```
+
+**Toast Types:** 'success' | 'error' | 'warning' | 'info'
+
+#### EmptyState Component
+Display when no data is available.
+
+```tsx
+import { EmptyState } from '@/react-app/components';
+
+<EmptyState
+  type="no-results"
+  title="No products found"
+  description="Try adjusting your search filters"
+  action={{
+    label: "Clear Filters",
+    onClick: handleClearFilters,
+    variant: "primary"
+  }}
+/>
+```
+
+#### ErrorMessage Component
+Display error messages inline or as banners.
+
+```tsx
+import { ErrorMessage } from '@/react-app/components';
+
+// Inline error
+<ErrorMessage
+  variant="inline"
+  message="Invalid email address"
+  title="Validation Error"
+/>
+
+// Banner error
+<ErrorMessage
+  variant="banner"
+  message="Failed to load data. Please try again."
+  onDismiss={() => setError(null)}
+/>
+```
+
+#### Loading Components
+Multiple loading state components.
+
+```tsx
+import { LoadingSpinner, LoadingOverlay, InlineLoading } from '@/react-app/components';
+
+// Simple spinner
+<LoadingSpinner size="md" variant="spinner" />
+
+// Full page overlay
+<LoadingOverlay message="Loading data..." show={isLoading} />
+
+// Inline loading
+<InlineLoading message="Fetching..." />
+```
+
 ## Component Best Practices
 
 ### 1. Single Responsibility
@@ -435,9 +659,25 @@ Add test IDs for E2E testing:
 ---
 
 **Related Documentation**:
-- [Styling Guide](./styling-guide.md)
-- [State Management](./state-management.md)
-- [Development Guide](./development-guide.md)
+- [Component Library Summary](./component-library-summary.md) - Quick reference for all available components
+- [Styling Guide](./styling-guide.md) - Design system and styling patterns
+- [State Management](./state-management.md) - State management patterns
+- [Development Guide](./development-guide.md) - Development workflow
+
+---
+
+## Importing Components
+
+All components can be imported from the component library index:
+
+```tsx
+// Import specific components
+import { Button, Card, Input, Modal } from '@/react-app/components';
+
+// Or import individually
+import { Button } from '@/react-app/components/Button';
+import { Card, MetricCard } from '@/react-app/components/Card';
+```
 
 ---
 

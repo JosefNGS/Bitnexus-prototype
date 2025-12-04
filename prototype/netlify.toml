@@ -9,6 +9,17 @@
   # Functions directory - Netlify Functions for n8n integration
   functions = "netlify/functions"
 
+# Netlify Functions configuration
+[functions]
+  # Node.js version for functions
+  node_version = "18"
+  # Function timeout in seconds (max 26 for free tier, 50 for pro)
+  timeout = 30
+  # Memory allocation in MB (128-3008)
+  memory = 1024
+  # Directory for function source files
+  directory = "netlify/functions"
+
 [build.environment]
   # Node version for consistent builds
   NODE_VERSION = "18"

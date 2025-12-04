@@ -24,89 +24,41 @@ Elixir/Phoenix Application
 
 ## API Client Setup
 
-### Base API Configuration
+### Enhanced Base API Client
 
-Create a base API client service:
+The BitNexus prototype uses an enhanced API client with comprehensive features including error handling middleware, request/response interceptors, automatic retry logic, and request caching.
 
 ```typescript
 // src/react-app/services/api.ts
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000';
-const API_VERSION = 'v1';
+import { apiClient } from '@/react-app/services/api';
+import { ApiRequestConfig } from '@/react-app/types';
 
-interface ApiResponse<T> {
-  data: T;
-  error?: string;
-  message?: string;
-}
+// Basic usage
+const response = await apiClient.get<Product[]>('/products');
 
-class ApiClient {
-  private baseUrl: string;
-
-  constructor() {
-    this.baseUrl = `${API_URL}/api/${API_VERSION}`;
-  }
-
-  private async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<ApiResponse<T>> {
-    const token = localStorage.getItem('bitnexus_token');
-    
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    };
-
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
-    }
-
-    try {
-      const response = await fetch(`${this.baseUrl}${endpoint}`, {
-        ...options,
-        headers,
-      });
-
-      if (!response.ok) {
-        throw new Error(`API Error: ${response.statusText}`);
-      }
-
-      const data = await response.json();
-      return { data };
-    } catch (error) {
-      return {
-        data: null as T,
-        error: error instanceof Error ? error.message : 'Unknown error',
-      };
-    }
-  }
-
-  async get<T>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'GET' });
-  }
-
-  async post<T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, {
-      method: 'POST',
-      body: JSON.stringify(body),
-    });
-  }
-
-  async put<T>(endpoint: string, body: unknown): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, {
-      method: 'PUT',
-      body: JSON.stringify(body),
-    });
-  }
-
-  async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
-  }
-}
-
-export const apiClient = new ApiClient();
+// With configuration options
+const response = await apiClient.get<Product[]>('/products', {
+  page: 1,
+  limit: 20
+}, {
+  cacheTTL: 10 * 60 * 1000, // Cache for 10 minutes
+  timeout: 15000, // 15 second timeout
+  retryAttempts: 3
+});
 ```
+
+### Key Features
+
+The enhanced API client includes:
+
+1. **Error Handling Middleware** - Automatic error handling with custom interceptors
+2. **Request/Response Interceptors** - Transform requests and responses
+3. **Retry Logic** - Automatic retry with exponential backoff
+4. **Request Caching** - In-memory caching for GET requests
+5. **Timeout Support** - Configurable request timeouts
+6. **Multi-Tenant Support** - Automatic tenant header injection
+7. **Authentication** - Automatic token management and refresh
 
 ## Authentication
 
@@ -424,31 +376,170 @@ export default function GlobalArenaPage() {
 }
 ```
 
-## Error Handling
+## Enhanced API Client Features
 
-### Global Error Handler
+### 1. Error Handling Middleware
+
+The API client includes built-in error handling middleware that automatically handles common HTTP errors:
+
+- **401 Unauthorized**: Automatically clears tokens and redirects to login
+- **403 Forbidden**: Returns permission error message
+- **404 Not Found**: Returns not found error message
+- **500+ Server Errors**: Returns server error message
+
+You can add custom error interceptors for additional error handling:
 
 ```typescript
-// src/react-app/services/api.ts
+import { apiClient } from '@/react-app/services/api';
 
-const handleApiError = (error: unknown): string => {
-  if (error instanceof Error) {
-    return error.message;
+// Add custom error interceptor
+apiClient.addErrorInterceptor(async (error, config) => {
+  // Log error to analytics
+  console.error('API Error:', error.message, config);
+  
+  // Custom error handling logic
+  if (error.message.includes('rate limit')) {
+    // Handle rate limiting
+    return new Error('Too many requests. Please try again later.');
   }
-  if (typeof error === 'string') {
-    return error;
-  }
-  return 'An unknown error occurred';
-};
+  
+  return error;
+});
+```
 
-// Use in API client
-try {
-  const response = await fetch(/* ... */);
-  // ...
-} catch (error) {
-  const errorMessage = handleApiError(error);
-  // Handle error
+### 2. Request/Response Interceptors
+
+Interceptors allow you to modify requests before they're sent and transform responses before they're returned:
+
+```typescript
+// Add request interceptor (runs before each request)
+apiClient.addRequestInterceptor((config) => {
+  // Add custom headers
+  config.headers = {
+    ...config.headers,
+    'X-Custom-Header': 'value',
+  };
+  
+  // Modify request body
+  if (config.body) {
+    const body = JSON.parse(config.body as string);
+    body.timestamp = Date.now();
+    config.body = JSON.stringify(body);
+  }
+  
+  return config;
+});
+
+// Add response interceptor (runs after each response)
+apiClient.addResponseInterceptor(async (response, data) => {
+  // Transform response data
+  if (Array.isArray(data)) {
+    return data.map(item => ({
+      ...item,
+      processedAt: new Date().toISOString(),
+    }));
+  }
+  
+  return data;
+});
+```
+
+### 3. Retry Logic
+
+The API client automatically retries failed requests with exponential backoff. You can configure retry behavior per request:
+
+```typescript
+// Default retry configuration
+const response = await apiClient.get('/products'); // Retries up to 3 times
+
+// Custom retry configuration
+const response = await apiClient.post('/products', productData, {
+  retryAttempts: 5, // Retry up to 5 times
+  retryDelay: 2000, // Initial delay of 2 seconds
+  skipRetry: false, // Set to true to disable retry for this request
+});
+
+// Retry is automatically triggered for:
+// - Network errors
+// - HTTP 408 (Timeout)
+// - HTTP 429 (Rate Limit)
+// - HTTP 500, 502, 503, 504 (Server Errors)
+```
+
+### 4. Request Caching
+
+GET requests are automatically cached to improve performance. Cache management is built-in:
+
+```typescript
+// Automatic caching (default 5 minutes)
+const response1 = await apiClient.get('/products'); // Fetches from API
+const response2 = await apiClient.get('/products'); // Returns from cache
+
+// Custom cache TTL
+const response = await apiClient.get('/products', {}, {
+  cacheTTL: 10 * 60 * 1000, // Cache for 10 minutes
+});
+
+// Skip caching
+const response = await apiClient.get('/products', {}, {
+  skipCache: true, // Always fetch fresh data
+});
+
+// Custom cache key
+const response = await apiClient.get('/products', {}, {
+  cacheKey: 'products-list-v2', // Use custom cache key
+});
+
+// Clear cache
+apiClient.clearCache(); // Clear all cache
+apiClient.clearCache('/products'); // Clear cache matching pattern
+```
+
+### 5. Request Configuration Options
+
+All request methods support configuration options:
+
+```typescript
+interface ApiRequestConfig {
+  skipAuth?: boolean;          // Skip authentication header
+  skipTenant?: boolean;        // Skip tenant header
+  skipCache?: boolean;         // Skip caching
+  skipRetry?: boolean;         // Skip retry logic
+  cacheKey?: string;           // Custom cache key
+  cacheTTL?: number;           // Cache time-to-live in milliseconds
+  retryAttempts?: number;      // Number of retry attempts
+  retryDelay?: number;         // Initial retry delay in milliseconds
+  timeout?: number;            // Request timeout in milliseconds
+  headers?: Record<string, string>; // Additional headers
 }
+```
+
+### 6. Advanced Usage Examples
+
+```typescript
+// Example: Cached GET request with custom timeout
+const products = await apiClient.get<Product[]>('/products', {
+  page: 1,
+  category: 'crypto'
+}, {
+  cacheTTL: 5 * 60 * 1000,
+  timeout: 10000,
+});
+
+// Example: POST request with retry and custom headers
+const newProduct = await apiClient.post<Product>('/products', productData, {
+  retryAttempts: 5,
+  headers: {
+    'X-Request-ID': generateRequestId(),
+  },
+});
+
+// Example: Request with all features disabled
+const response = await apiClient.delete('/products/123', {
+  skipCache: true,
+  skipRetry: true,
+  timeout: 5000,
+});
 ```
 
 ### Error Boundaries
@@ -595,11 +686,30 @@ export const API_ENDPOINTS = {
 
 1. **Centralize API Calls**: Use service modules, not direct fetch calls
 2. **Type Safety**: Define TypeScript interfaces for all API responses
-3. **Error Handling**: Always handle errors gracefully
+3. **Error Handling**: Always handle errors gracefully - the API client includes built-in error handling middleware
 4. **Loading States**: Show loading indicators during API calls
-5. **Token Management**: Store tokens securely, refresh when needed
-6. **Caching**: Cache API responses when appropriate
-7. **Retry Logic**: Implement retry for failed requests when appropriate
+5. **Token Management**: Tokens are automatically managed by the API client
+6. **Caching**: Use request caching for GET requests that don't change frequently:
+   - Set appropriate `cacheTTL` values based on data freshness requirements
+   - Use `skipCache: true` for requests that must always be fresh
+   - Clear cache when data is updated (e.g., after POST/PUT/DELETE operations)
+7. **Retry Logic**: Retry logic is automatic - configure per request when needed:
+   - Use default retry for transient failures (network errors, 5xx errors)
+   - Increase `retryAttempts` for critical requests
+   - Disable retry with `skipRetry: true` for non-idempotent operations
+8. **Timeouts**: Set appropriate timeouts for different request types:
+   - Quick reads: 5-10 seconds
+   - Standard operations: 15-30 seconds
+   - Long-running operations: 60+ seconds
+9. **Interceptors**: Use interceptors for cross-cutting concerns:
+   - Logging all API requests/responses
+   - Adding analytics tracking
+   - Transforming data formats
+   - Handling common error scenarios
+10. **Cache Management**: Clear cache strategically:
+    - Clear specific endpoints after mutations
+    - Clear all cache on logout
+    - Use cache patterns for bulk clearing
 
 ## Base Affiliate Link Integration
 
@@ -646,9 +756,19 @@ const rotationResult = await baseAffiliateLinkService.rotateBaseLink('base-link-
 
 **Last Updated**: December 4, 2025
 
+**API Integration Layer Status**: ✅ Complete
+
+All API Integration Layer components from the build plan have been implemented:
+- ✅ Enhanced Base API client with middleware support
+- ✅ Error handling middleware with custom interceptors
+- ✅ Request/response interceptors for request/response transformation
+- ✅ Automatic retry logic with exponential backoff
+- ✅ Request caching with configurable TTL and cache management
+
 **Related Documentation**:
 - [Architecture](./architecture.md)
 - [State Management](./state-management.md)
 - [Development Guide](./development-guide.md)
 - [Affiliate Link Management](./affiliate-links.md) - Complete affiliate link system documentation
+- [Build Plan](./build-plan.md) - See Phase 1, Section 5 for API Integration Layer requirements
 

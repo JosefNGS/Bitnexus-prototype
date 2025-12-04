@@ -30,6 +30,7 @@ The **first deployment** of this prototype serves as a **comprehensive education
 - **[Architecture](./architecture.md)** - System architecture, design patterns, and technical decisions
 - **[Folder Structure](./folder-structure.md)** - Detailed project structure and organization
 - **[Component Guide](./component-guide.md)** - Component patterns, structure, and best practices
+- **[Component Library Summary](./component-library-summary.md)** - Quick reference for all reusable components
 
 ### Development
 
@@ -41,6 +42,7 @@ The **first deployment** of this prototype serves as a **comprehensive education
 
 - **[API Integration](./api-integration.md)** - Backend API communication patterns and contracts
 - **[API Integrations](./api-integrations.md)** - External API integrations (multi-product, multi-platform, social media, etc.)
+- **[Google OAuth](./google-oauth.md)** - Google OAuth 2.0 integration guide for authentication
 - **[Deployment Guide](./deployment-guide.md)** - Netlify deployment and production setup
 - **[Development Server](./development-server.md)** - Self-hosting server with mock APIs for testing
 - **[n8n Integrations](./n8n-integrations.md)** - n8n workflow automation integration guide
@@ -163,7 +165,7 @@ This is a **production-ready prototype** application. All features connect to re
 ---
 
 **Last Updated**: December 4, 2025  
-**Version**: 1.0
+**Version**: 1.2
 
 ## Documentation Index Maintenance
 

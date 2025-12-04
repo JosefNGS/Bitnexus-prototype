@@ -21,6 +21,7 @@ import { useAuth } from "@/react-app/services/auth";
 import { useTenant } from "@/react-app/contexts/TenantContext";
 import { ROUTES } from "@/react-app/constants";
 import { formatCurrency } from "@/react-app/utils";
+import TenantSelector from "@/react-app/components/TenantSelector";
 
 interface NavItem {
   path: string;
@@ -181,8 +182,11 @@ export default function MainLayout() {
                 </div>
               </div>
 
-              {/* Right: NXC Balance, Notifications, User Menu */}
+              {/* Right: Tenant Selector, NXC Balance, Notifications, User Menu */}
               <div className="flex items-center gap-4">
+                {/* Tenant Selector */}
+                <TenantSelector variant="dropdown" showLabel={false} />
+
                 {/* NXC Balance */}
                 <div className="bg-gradient-to-r from-purple-600/20 to-purple-500/20 border border-purple-500/30 rounded-xl px-4 py-2">
                   <div className="flex items-center gap-2">

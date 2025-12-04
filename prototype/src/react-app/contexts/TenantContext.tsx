@@ -2,8 +2,8 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Tenant } from '@/react-app/types';
-import { apiClient } from '@/react-app/services/api';
-import { API_ENDPOINTS, STORAGE_KEYS } from '@/react-app/constants';
+import { tenantService } from '@/react-app/services/tenant';
+import { STORAGE_KEYS } from '@/react-app/constants';
 
 interface TenantContextType {
   currentTenant: Tenant | null;
@@ -29,24 +29,13 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         setError(null);
 
         // Get current tenant
-        const currentResponse = await apiClient.get<{ tenant: Tenant }>(
-          API_ENDPOINTS.TENANT_CURRENT
-        );
-        
-        if (currentResponse.data) {
-          const tenant = currentResponse.data.tenant;
-          setCurrentTenant(tenant);
-          localStorage.setItem(STORAGE_KEYS.TENANT_ID, tenant.id);
-        }
+        const tenant = await tenantService.getCurrent();
+        setCurrentTenant(tenant);
+        localStorage.setItem(STORAGE_KEYS.TENANT_ID, tenant.id);
 
         // Get available tenants
-        const listResponse = await apiClient.get<{ tenants: Tenant[] }>(
-          API_ENDPOINTS.TENANT_LIST
-        );
-        
-        if (listResponse.data) {
-          setAvailableTenants(listResponse.data.tenants);
-        }
+        const tenants = await tenantService.list();
+        setAvailableTenants(tenants);
       } catch (err) {
         console.error('Failed to load tenants:', err);
         setError(err instanceof Error ? err.message : 'Failed to load tenants');
@@ -69,23 +58,14 @@ export function TenantProvider({ children }: { children: ReactNode }) {
         throw new Error('Access denied to this tenant');
       }
 
-      // Switch tenant via API
-      const response = await apiClient.post<{ tenant: Tenant }>(
-        API_ENDPOINTS.TENANT_SWITCH,
-        { tenantId }
-      );
+      // Switch tenant via service
+      const tenant = await tenantService.switch(tenantId);
+      setCurrentTenant(tenant);
+      localStorage.setItem(STORAGE_KEYS.TENANT_ID, tenant.id);
 
-      if (response.data) {
-        const tenant = response.data.tenant;
-        setCurrentTenant(tenant);
-        localStorage.setItem(STORAGE_KEYS.TENANT_ID, tenant.id);
-
-        // Clear cached data and reload page to refresh all data
-        // In a more sophisticated implementation, we'd clear React Query cache
-        window.location.reload();
-      } else {
-        throw new Error('Failed to switch tenant');
-      }
+      // Clear cached data and reload page to refresh all data
+      // In a more sophisticated implementation, we'd clear React Query cache
+      window.location.reload();
     } catch (err) {
       console.error('Failed to switch tenant:', err);
       setError(err instanceof Error ? err.message : 'Failed to switch tenant');

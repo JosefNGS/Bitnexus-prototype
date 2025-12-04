@@ -81,87 +81,92 @@ export default function App() {
 }
 ```
 
-### 2. Tenant-Aware API Client
+### 2. Tenant Service
 
-Update API client to include tenant header:
+The tenant service provides all tenant management operations:
+
+```typescript
+// src/react-app/services/tenant.ts
+import { tenantService } from '@/react-app/services/tenant';
+
+// Get current tenant
+const tenant = await tenantService.getCurrent();
+
+// List available tenants
+const tenants = await tenantService.list();
+
+// Switch tenant
+await tenantService.switch(tenantId);
+
+// Create tenant (Admin/Super Admin only)
+const newTenant = await tenantService.create({
+  name: 'New Tenant',
+  slug: 'new-tenant',
+  settings: { features: ['feature1', 'feature2'] }
+});
+
+// Update tenant (Admin/Super Admin only)
+await tenantService.update(tenantId, { name: 'Updated Name' });
+
+// Update tenant settings
+await tenantService.updateSettings(tenantId, {
+  features: ['new-feature'],
+  featureFlags: { 'advanced-analytics': true }
+});
+```
+
+### 3. Tenant-Aware API Client
+
+The API client automatically includes tenant context in all requests:
 
 ```typescript
 // src/react-app/services/api.ts
 
 class ApiClient {
-  private getTenantHeader(): HeadersInit {
-    const tenantId = localStorage.getItem('current_tenant_id');
-    return tenantId ? { 'X-Tenant-ID': tenantId } : {};
-  }
-
-  private async request<T>(endpoint: string, options: RequestInit = {}) {
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      ...this.getTenantHeader(),
-      ...options.headers,
-    };
-    // ... rest of implementation
+  private getHeaders(): HeadersInit {
+    const tenantId = localStorage.getItem(STORAGE_KEYS.TENANT_ID);
+    // ... automatically includes X-Tenant-ID header
   }
 }
 ```
 
-### 3. Tenant Switching
+### 4. Tenant Switching
+
+Tenant switching is handled by the TenantContext:
 
 ```typescript
 // src/react-app/contexts/TenantContext.tsx
+import { useTenant } from '@/react-app/contexts/TenantContext';
 
-const switchTenant = async (tenantId: string) => {
-  try {
-    setIsLoading(true);
-    
-    // Validate user has access to tenant
-    const hasAccess = await tenantService.checkAccess(tenantId);
-    if (!hasAccess) {
-      throw new Error('Access denied to this tenant');
-    }
-
-    // Store current tenant
-    localStorage.setItem('current_tenant_id', tenantId);
-    
-    // Fetch tenant details
-    const tenant = await tenantService.getById(tenantId);
-    setCurrentTenant(tenant);
-
-    // Clear cached data
-    clearAllCaches();
-
-    // Refresh current page data
-    window.location.reload(); // Or use router to refresh
-  } catch (error) {
-    setError(error.message);
-  } finally {
-    setIsLoading(false);
-  }
-};
+function MyComponent() {
+  const { switchTenant, currentTenant, availableTenants } = useTenant();
+  
+  const handleSwitch = async () => {
+    await switchTenant(newTenantId);
+    // Page will reload to refresh all data
+  };
+}
 ```
 
-### 4. Tenant Selection UI
+### 5. Tenant Selection UI
+
+Use the TenantSelector component for tenant switching:
 
 ```typescript
 // src/react-app/components/TenantSelector.tsx
+import TenantSelector from '@/react-app/components/TenantSelector';
 
-export default function TenantSelector() {
-  const { currentTenant, availableTenants, switchTenant } = useTenant();
+// Dropdown variant (default)
+<TenantSelector variant="dropdown" />
 
-  return (
-    <select
-      value={currentTenant?.id || ''}
-      onChange={(e) => switchTenant(e.target.value)}
-    >
-      {availableTenants.map(tenant => (
-        <option key={tenant.id} value={tenant.id}>
-          {tenant.name}
-        </option>
-      ))}
-    </select>
-  );
-}
+// Button variant
+<TenantSelector variant="button" />
+
+// Inline select variant
+<TenantSelector variant="inline" showLabel={true} />
 ```
+
+The TenantSelector is already integrated into the MainLayout for desktop views.
 
 ## Data Isolation
 
@@ -274,16 +279,106 @@ The system supports the following user roles:
    - Guided onboarding experience
    - Can upgrade to Affiliate Marketer after onboarding
 
+## Feature Flags & Settings
+
+### Using Feature Flags
+
+Check if a feature is enabled for the current tenant:
+
+```typescript
+import { useTenantFeatures } from '@/react-app/hooks/useTenantFeatures';
+
+function MyComponent() {
+  const { isFeatureEnabled, getFeatureConfig } = useTenantFeatures();
+  
+  if (isFeatureEnabled('advanced-analytics')) {
+    // Show advanced analytics
+  }
+  
+  const config = getFeatureConfig('advanced-analytics');
+  // Use config for feature customization
+}
+```
+
+### Checking Limits
+
+```typescript
+const { hasReachedLimit, getRemainingLimit } = useTenantFeatures();
+
+if (hasReachedLimit('users', currentUserCount)) {
+  // Show upgrade prompt
+}
+
+const remaining = getRemainingLimit('products', currentProductCount);
+```
+
+### Integration & Notification Settings
+
+```typescript
+const { isIntegrationEnabled, isNotificationEnabled } = useTenantFeatures();
+
+if (isIntegrationEnabled('stripe')) {
+  // Show Stripe integration options
+}
+
+if (isNotificationEnabled('email')) {
+  // Enable email notifications
+}
+```
+
+## Tenant Management (Admin/Super Admin)
+
+### Creating Tenants
+
+```typescript
+import { tenantService } from '@/react-app/services/tenant';
+
+const newTenant = await tenantService.create({
+  name: 'Acme Corporation',
+  slug: 'acme',
+  domain: 'acme.bitnexus.com',
+  settings: {
+    features: ['affiliate-links', 'alliances'],
+    featureFlags: {
+      'advanced-analytics': { enabled: true },
+      'custom-branding': { enabled: true, config: { logo: '...' } }
+    },
+    limits: {
+      users: 100,
+      products: 50,
+      links: 1000
+    }
+  }
+});
+```
+
+### Updating Tenant Settings
+
+```typescript
+// Update entire settings
+await tenantService.updateSettings(tenantId, {
+  features: ['new-feature'],
+  featureFlags: {
+    'beta-feature': { enabled: true }
+  },
+  limits: {
+    users: 200
+  }
+});
+```
+
 ## Best Practices
 
-1. **Always Include Tenant Context**: All API calls must include tenant ID.
-2. **Validate Tenant Access**: Backend validates user has access to tenant.
-3. **Isolate Data**: Never show data from other tenants.
-4. **Clear on Switch**: Clear all cached data when switching tenants.
-5. **Persist Selection**: Store current tenant in localStorage.
+1. **Always Include Tenant Context**: All API calls automatically include tenant ID via API client.
+2. **Validate Tenant Access**: Backend validates user has access to tenant on every request.
+3. **Isolate Data**: Never show data from other tenants - backend enforces this.
+4. **Clear on Switch**: All cached data is cleared when switching tenants (page reload).
+5. **Persist Selection**: Current tenant is stored in localStorage automatically.
 6. **Handle Errors**: Show clear errors when tenant access is denied.
-7. **Profile Completeness**: Encourage users to complete their profiles for better experience.
-8. **Role-Based Access**: Always check user roles before allowing actions.
+7. **Feature Flags**: Use feature flags to enable/disable features per tenant.
+8. **Check Limits**: Always check tenant limits before allowing resource creation.
+9. **Profile Completeness**: Encourage users to complete their profiles for better experience.
+10. **Role-Based Access**: Always check user roles before allowing actions.
 
 ## Security Considerations
 
@@ -297,6 +392,37 @@ The system supports the following user roles:
 - [Architecture](./architecture.md)
 - [API Integration](./api-integration.md)
 - [State Management](./state-management.md)
+
+---
+
+## API Endpoints
+
+The following tenant API endpoints are available:
+
+- `GET /api/v1/tenant/current` - Get current tenant
+- `GET /api/v1/tenant/list` - List available tenants for user
+- `POST /api/v1/tenant/switch` - Switch to a different tenant
+- `GET /api/v1/tenant/:id` - Get tenant details
+- `POST /api/v1/tenant` - Create tenant (Admin/Super Admin)
+- `PUT /api/v1/tenant/:id` - Update tenant (Admin/Super Admin)
+- `DELETE /api/v1/tenant/:id` - Delete tenant (Super Admin only)
+- `PUT /api/v1/tenant/:id/settings` - Update tenant settings (Admin/Super Admin)
+
+## Components & Utilities
+
+### Components
+- **TenantSelector**: UI component for tenant switching (dropdown, button, or inline variants)
+- **TenantProvider**: React context provider for tenant state management
+
+### Services
+- **tenantService**: Service for all tenant CRUD operations and management
+
+### Hooks
+- **useTenant**: Access current tenant, available tenants, and switch function
+- **useTenantFeatures**: Access feature flags, limits, integrations, and settings
+
+### Utilities
+- **tenantSettings.ts**: Utility functions for checking features, limits, integrations, and notifications
 
 ---
 

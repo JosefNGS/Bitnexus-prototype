@@ -5,7 +5,9 @@ import { TenantProvider } from "@/react-app/contexts/TenantContext";
 import { ErrorBoundary } from "@/react-app/components/ErrorBoundary";
 
 import LoginPage from "@/react-app/pages/Login";
-
+import RegisterPage from "@/react-app/pages/Register";
+import PasswordResetPage from "@/react-app/pages/PasswordReset";
+import EmailVerifyPage from "@/react-app/pages/EmailVerify";
 import AuthCallbackPage from "@/react-app/pages/AuthCallback";
 
 import GlobalArenaPage from "@/react-app/pages/GlobalArena";
@@ -99,7 +101,9 @@ function AppRoutes() {
     <Routes>
 
       <Route path="/login" element={!user ? <LoginPage /> : <Navigate to="/" replace />} />
-
+      <Route path="/register" element={!user ? <RegisterPage /> : <Navigate to="/" replace />} />
+      <Route path="/password-reset" element={<PasswordResetPage />} />
+      <Route path="/email-verify" element={<EmailVerifyPage />} />
       <Route path="/auth/callback" element={<AuthCallbackPage />} />
 
       

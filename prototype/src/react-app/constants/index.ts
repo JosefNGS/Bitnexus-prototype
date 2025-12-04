@@ -105,6 +105,9 @@ export const API_ENDPOINTS = {
   // Profile
   PROFILE_UPDATE: '/api/v1/profile',
   PROFILE_SOCIALS: '/api/v1/profile/socials',
+  PROFILE_ACTIVITY: '/api/v1/profile/activity',
+  // User Management (Admin only)
+  USER_ROLE_UPDATE: '/api/v1/users/:userId/role',
 
   // Tenant
   TENANT_CURRENT: '/api/v1/tenant/current',
@@ -187,6 +190,7 @@ export const SUCCESS_MESSAGES = {
 export const STORAGE_KEYS = {
   USER: 'bitnexus_user',
   TOKEN: 'bitnexus_token',
+  REFRESH_TOKEN: 'bitnexus_refresh_token',
   TENANT_ID: 'current_tenant_id',
   THEME: 'bitnexus_theme',
 } as const;

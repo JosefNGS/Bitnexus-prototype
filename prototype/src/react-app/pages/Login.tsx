@@ -1,12 +1,13 @@
 // Login Page - OAuth, Email/Password, Tenant Selection
 
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router-dom";
 import { Mail, Lock, User, Loader2, Github, Google } from "lucide-react";
 import { useAuth } from "@/react-app/services/auth";
 import { useTenant } from "@/react-app/contexts/TenantContext";
-import { ROUTES, API_ENDPOINTS } from "@/react-app/constants";
+import { ROUTES } from "@/react-app/constants";
 import { LoadingSpinner } from "@/react-app/components/LoadingSpinner";
+import { initiateOAuthLogin } from "@/react-app/services/oauth";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -60,12 +61,11 @@ export default function LoginPage() {
       return;
     }
     
-    const redirectUri = `${window.location.origin}${ROUTES.AUTH_CALLBACK}`;
-    const state = btoa(JSON.stringify({ provider, tenantId: selectedTenantId }));
-    
-    const oauthUrl = `${API_ENDPOINTS.OAUTH_BASE}/${provider}?redirect_uri=${encodeURIComponent(redirectUri)}&state=${encodeURIComponent(state)}`;
-    
-    window.location.href = oauthUrl;
+    try {
+      initiateOAuthLogin(provider, selectedTenantId || undefined, ROUTES.DASHBOARD);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to initiate OAuth login");
+    }
   };
 
   if (isPending || tenantLoading) {
@@ -236,19 +236,24 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Sign Up Link */}
-          <div className="mt-6 text-center">
+          {/* Links */}
+          <div className="mt-6 space-y-2 text-center">
             <p className="text-gray-400 text-sm">
               Don't have an account?{" "}
-              <button
-                onClick={() => {
-                  // TODO: Navigate to signup page
-                  console.log("Navigate to signup");
-                }}
+              <Link
+                to="/register"
                 className="text-cyan-400 hover:text-cyan-300 font-medium"
               >
                 Sign up
-              </button>
+              </Link>
+            </p>
+            <p className="text-gray-400 text-sm">
+              <Link
+                to={ROUTES.PASSWORD_RESET}
+                className="text-cyan-400 hover:text-cyan-300 font-medium"
+              >
+                Forgot password?
+              </Link>
             </p>
           </div>
         </div>

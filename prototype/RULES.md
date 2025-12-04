@@ -383,11 +383,13 @@ BitNexus/
   - **Visual Design**: More spacious, information-dense, optimized for mouse/keyboard
 
 ### 2.2 Responsive Breakpoints
+
 - **Mobile**: < 768px (primary focus)
 - **Tablet**: 768px–1023px
 - **Desktop**: 1024px+ (distinct interface)
 
 ### 2.3 Touch Targets
+
 - Minimum 44×44px for all interactive elements on mobile.
 - Adequate spacing between touch targets (8px minimum).
 
@@ -396,6 +398,7 @@ BitNexus/
 ## 3. Nexus OS Design System
 
 ### 3.1 Color Palette
+
 - **Background**: Deep dark (`bg-bg-deep`: `#0a0e1a`)
 - **Cards**: Dark with glassmorphism (`bg-bg-card`)
 - **Primary**: Purple gradient (`from-purple-600 to-purple-500`)
@@ -403,11 +406,13 @@ BitNexus/
 - **Neon Glow**: Use `text-shadow` and `box-shadow` for glow effects
 
 ### 3.2 Typography
+
 - **Headings**: Bold, gradient text (`bg-gradient-to-r from-cyan-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent`)
 - **Body**: `text-white` or `text-gray-400` for secondary text
 - **Font**: System fonts (sans-serif stack)
 
 ### 3.3 Visual Effects
+
 - **Glassmorphism**: `backdrop-blur-xl` with semi-transparent backgrounds
 - **Neon Glow**: Subtle glow on interactive elements
 - **Gradients**: Purple-to-cyan gradients for primary actions
@@ -417,6 +422,7 @@ BitNexus/
 ## 4. Component Structure
 
 ### 4.1 Component Organization
+
 - **Pages**: `src/react-app/pages/` (one file per page)
 - **Components**: `src/react-app/components/` (reusable UI components)
 - **Services**: `src/react-app/services/` (API clients, business logic)
@@ -468,16 +474,19 @@ export default function PageName() {
 ## 5. Navigation & Routing
 
 ### 5.1 Routing Structure
+
 - Use React Router v6 with nested routes.
 - Protected routes wrapped in `<ProtectedRoute>` component.
 - Route paths match page names (kebab-case): `/dashboard`, `/creator`, `/alliance`.
 
 ### 5.2 Navigation Components
+
 - **Mobile**: Bottom navigation bar (sticky, 5 core tabs).
 - **Desktop**: Left sidebar (collapsible, full menu).
 - Navigation should be consistent across all pages.
 
 ### 5.3 Page Transitions
+
 - Use React Router's `<Navigate>` for programmatic navigation.
 - Avoid full-page reloads; use client-side routing.
 
@@ -500,14 +509,16 @@ export default function PageName() {
 12. **Profile** (`/profile`) – User settings, identity, activity log, profile management
 
 ### 6.2 Common Patterns Across Pages
+
 - **Help/How-To Button**: Every major page should have a "How-To Guide" button that opens `SystemHelpModal`.
 - **Analytics/Metrics Cards**: Use consistent metric display cards with gradient backgrounds.
 - **Action Buttons**: Primary actions use gradient purple buttons, secondary use outlined cyan buttons.
 
 ### 6.3 Full Functionality Requirements
+
 - **ALL pages must be fully functional**: No placeholder buttons, no mock data, all features must work.
 - **ALL buttons must be functional**: Every button must perform its intended action via API calls.
-- **CRITICAL: Affiliate Link Management & Tracking**: 
+- **CRITICAL: Affiliate Link Management & Tracking**:
   - **MUST** generate unique affiliate links for each product/user combination
   - **MUST** track all clicks, conversions, and commissions per link
   - **MUST** provide real-time analytics for each affiliate link
@@ -526,19 +537,23 @@ export default function PageName() {
 ## 7. User Experience Guidelines
 
 ### 7.1 Zero-Friction Loop
+
 The core user flow should be seamless:
+
 1. Select product (Marketplace)
 2. Generate content (Creator Command)
 3. Deploy/Track (Affiliate Manager)
 4. Optimize (Dashboard analytics)
 
 ### 7.2 Feedback & Status
+
 - Use loading states: `isGenerating`, `isLoading` with visual indicators.
 - Show success/error toasts or inline messages.
 - Use terminal-style logs for AI operations (Creator Command).
 - Real-time updates should feel smooth (subtle pulses, not jarring reloads).
 
 ### 7.3 Help System
+
 - **How-To Button**: Present on every major page.
 - **Help Bot**: Accessible from Dashboard (Fortuna Command).
 - **Contextual Guidance**: Tooltips and inline help where appropriate.
@@ -548,6 +563,7 @@ The core user flow should be seamless:
 ## 8. Data & State Management
 
 ### 8.1 Authentication
+
 - Use Context API for auth state (`AuthProvider`, `useAuth`).
 - **Multi-Tenant Login**: Users must select a tenant during login (email/password or OAuth).
 - **User Profiles**: Every user automatically gets a profile created on first login.
@@ -557,11 +573,13 @@ The core user flow should be seamless:
 - Handle OAuth callbacks via `/auth/callback` with tenant context.
 
 ### 8.2 API Integration
+
 - Create service modules in `src/react-app/services/`.
 - Use async/await for API calls.
 - Handle loading, error, and success states.
 
 ### 8.3 Production Data (NO MOCK DATA)
+
 - **CRITICAL**: This is a production-ready prototype - **NO MOCK DATA ALLOWED in production**.
 - **Development Server Exception**: The `prototype/server/` development server uses mock data for local testing. This is acceptable for development but must be replaced with real APIs in production.
 - All data must come from real Elixir backend APIs in production.
@@ -570,6 +588,7 @@ The core user flow should be seamless:
 - Structure TypeScript types to match actual API responses.
 
 ### 8.4 Multi-Tenant Architecture
+
 - **Tenant Context**: Use React Context for current tenant management (`TenantProvider`).
 - **Tenant Selection**: Users must select a tenant during login.
 - **Tenant Isolation**: All API calls must include tenant context/headers.
@@ -585,15 +604,18 @@ The core user flow should be seamless:
 ## 9. Performance & Optimization
 
 ### 9.1 Code Splitting
+
 - Use React.lazy() for route-level code splitting if needed.
 - Keep initial bundle size small.
 
 ### 9.2 Image Optimization
+
 - Use appropriate image formats (WebP when possible).
 - Lazy load images below the fold.
 - Use placeholder images for loading states.
 
 ### 9.3 Mobile Performance
+
 - Minimize re-renders with `useMemo` and `useCallback` where appropriate.
 - Avoid heavy computations on the main thread.
 - Use CSS transforms for animations (GPU-accelerated).
@@ -603,12 +625,14 @@ The core user flow should be seamless:
 ## 10. Accessibility
 
 ### 10.1 Basic Requirements
+
 - Maintain WCAG AA color contrast (even with neon/glow effects).
 - Use semantic HTML (`<button>`, `<nav>`, `<main>`, etc.).
 - Provide alt text for images.
 - Support keyboard navigation on desktop.
 
 ### 10.2 Focus States
+
 - Use visible focus outlines: `focus:outline-none focus:ring-2 focus:ring-{color}-500/20`.
 - Match focus style to Nexus OS aesthetic (glow ring).
 
@@ -617,21 +641,25 @@ The core user flow should be seamless:
 ## 11. Code Style & Conventions
 
 ### 11.1 TypeScript
+
 - Use explicit types for props, state, and function parameters.
 - Avoid `any`; use `unknown` if type is truly unknown.
 - Use interfaces for object shapes, types for unions/primitives.
 
 ### 11.2 Naming Conventions
+
 - Components: PascalCase (`CreatorCommandPage.tsx`).
 - Files: Match component name.
 - Functions/variables: camelCase.
 - Constants: UPPER_SNAKE_CASE or camelCase with `const`.
 
 ### 11.3 Imports
+
 - Use path aliases (`@/react-app/...`) for cleaner imports.
 - Group imports: React, third-party, local components, types.
 
 ### 11.4 Formatting
+
 - Use Prettier or similar for consistent formatting.
 - 2-space indentation.
 - Trailing commas in multi-line objects/arrays.
@@ -641,11 +669,13 @@ The core user flow should be seamless:
 ## 12. Testing & Quality
 
 ### 12.1 Component Testing
+
 - Test user interactions (clicks, form submissions).
 - Test responsive behavior at key breakpoints.
 - Test error states and loading states.
 
 ### 12.2 Visual Testing
+
 - Verify design system consistency (colors, spacing, typography).
 - Check mobile-first layout on actual devices or emulators.
 
@@ -654,14 +684,17 @@ The core user flow should be seamless:
 ## 13. Future Considerations
 
 ### 13.1 Real-Time Features
+
 - When implementing real-time updates (leaderboards, Arena), use WebSockets or Server-Sent Events.
 - Consider Phoenix Channels for production backend integration.
 
 ### 13.2 State Management
+
 - If state becomes complex, consider Zustand or Redux Toolkit.
 - Keep it simple for prototype; Context API is sufficient initially.
 
 ### 13.3 Backend Integration
+
 - Structure API calls to be easily replaceable with real backend.
 - Use consistent error handling patterns.
 - Development server (`prototype/server/`) provides mock API responses that match expected backend schema.
@@ -672,6 +705,7 @@ The core user flow should be seamless:
 ## 14. Mobile-First Checklist
 
 Before considering a page/feature complete, verify:
+
 - [ ] Works on 320px width (smallest mobile).
 - [ ] Touch targets are at least 44×44px.
 - [ ] Text is readable without zooming.
@@ -687,15 +721,18 @@ Before considering a page/feature complete, verify:
 ## 15. Design System Reference
 
 ### 15.1 Button Styles
+
 - **Primary**: `bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-semibold py-4 rounded-xl transition-all`
 - **Secondary**: `bg-cyan-500/20 border border-cyan-500/30 hover:border-cyan-500/50 text-cyan-400 font-semibold py-3 rounded-xl transition-all`
 - **Tertiary**: `bg-gray-800/50 hover:bg-gray-800 border border-cyan-500/30 text-cyan-400 font-medium py-3 rounded-xl transition-all`
 
 ### 15.2 Card Styles
+
 - **Standard Card**: `bg-gradient-to-br from-gray-900/80 to-gray-900/40 backdrop-blur-xl rounded-2xl p-6 border border-purple-500/20 shadow-xl`
 - **Metric Card**: `bg-gray-800/50 rounded-xl p-4 text-center`
 
 ### 15.3 Input Styles
+
 - **Text Input**: `w-full bg-gray-800/50 border border-cyan-500/30 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20 transition-all`
 
 ---
@@ -703,6 +740,7 @@ Before considering a page/feature complete, verify:
 ## 16. Multi-Tenant Architecture
 
 ### 16.1 Tenant Management
+
 - **Tenant Context**: Create `TenantProvider` context for managing current tenant.
 - **Tenant Selection**: Users must select a tenant during login. Users can switch tenants if they have access to multiple.
 - **Tenant Storage**: Store current tenant ID in localStorage/sessionStorage.
@@ -711,6 +749,7 @@ Before considering a page/feature complete, verify:
 - **Tenant Verification**: Authentication middleware verifies tenant access.
 
 ### 16.2 Tenant-Aware Services
+
 - **API Client**: Base API client must include tenant header automatically.
 - **Data Isolation**: All data fetching must be scoped to current tenant.
 - **Tenant Switching**: When tenant changes, refresh all data and clear caches.
@@ -758,6 +797,7 @@ Every user has a comprehensive profile with the following fields:
 - `locale`: User's locale (e.g., 'en-US')
 
 #### 16.3.2 Profile Management
+
 - **Automatic Creation**: Every user gets a profile automatically created on first login with default values.
 - **Profile Updates**: Users can update their profiles through the Profile page (`/profile`).
 - **Tenant-Scoped**: Profiles are scoped to specific tenants.
@@ -765,6 +805,7 @@ Every user has a comprehensive profile with the following fields:
 - **Privacy**: Users can control visibility of profile fields (public, tenant-only, private).
 
 ### 16.4 Activity Tracking
+
 - **Comprehensive Logging**: All user actions must be tracked and logged.
 - **Activity Types**: Login, profile views/updates, link creation/management, content generation, etc.
 - **User Activity Log**: Each user has their own activity log (last 1000 entries).
@@ -774,6 +815,7 @@ Every user has a comprehensive profile with the following fields:
 - **Profile Association**: All activities are linked to user profiles.
 
 ### 16.5 Tenant Context Implementation
+
 ```typescript
 // Example structure
 interface Tenant {
@@ -792,6 +834,7 @@ interface TenantContextType {
 ```
 
 ### 16.6 Multi-Tenant API Pattern
+
 - All API endpoints must accept tenant context (via header or subdomain).
 - Tenant ID should be included in all API requests: `X-Tenant-ID` header.
 - Backend validates tenant access for authenticated user.
@@ -801,29 +844,34 @@ interface TenantContextType {
 ## 17. Desktop Interface Requirements
 
 ### 16.1 Desktop Layout (1024px+)
+
 - **Left Sidebar**: Collapsible command sidebar with full navigation menu.
 - **Top Bar**: NXC balance, notifications, search, user menu.
 - **Content Area**: Multi-column layouts, side-by-side panels, expanded views.
 - **Right Panel**: Optional context panel for details/actions.
 
 ### 16.2 Desktop Navigation
+
 - **Sidebar Menu**: Icons + labels for all commands (Arena, Fortuna, Creator, Marketplace, Alliance, Comms, Academy, Profile).
 - **Collapsible**: Sidebar can collapse to icon-only mode.
 - **Active State**: Clear indication of current page.
 - **Keyboard Shortcuts**: Support keyboard navigation (future enhancement).
 
 ### 16.3 Desktop Components
+
 - **Data Tables**: Full-featured tables with sorting, filtering, pagination.
 - **Split Views**: Side-by-side panels for detail views.
 - **Hover States**: Rich hover interactions for better UX.
 - **Context Menus**: Right-click menus for actions (future enhancement).
 
 ### 16.4 Responsive Breakpoints
+
 - **Mobile**: < 768px - Bottom navigation, single column
 - **Tablet**: 768px - 1023px - Hybrid navigation, 2-column layouts
 - **Desktop**: 1024px+ - Sidebar navigation, multi-column layouts
 
 ### 16.5 Desktop-Specific Features
+
 - **Keyboard Navigation**: Tab through interactive elements, Enter to activate.
 - **Hover Tooltips**: Rich tooltips on hover for additional context.
 - **Drag & Drop**: Support drag and drop for file uploads, reordering (where applicable).
@@ -834,6 +882,7 @@ interface TenantContextType {
 ## 18. Production-Ready Requirements
 
 ### 17.1 No Mock Data Policy (Production)
+
 - **ALL features must use real APIs**: No mock data, no placeholder responses in production.
 - **Error Handling**: When APIs fail, show proper error messages, not fallback mock data.
 - **Loading States**: Show loading indicators while fetching real data.
@@ -841,18 +890,21 @@ interface TenantContextType {
 - **Empty States**: Show appropriate empty states when no data exists.
 
 ### 17.2 Full Functionality
+
 - **All Buttons Functional**: Every button must perform its intended action.
 - **All Forms Functional**: All forms must submit to real APIs.
 - **All Links Functional**: All navigation links must work correctly.
 - **All Features Complete**: No "coming soon" or placeholder features.
 
 ### 17.3 API Integration
+
 - **Complete API Coverage**: All backend endpoints must be integrated.
 - **Error Handling**: Comprehensive error handling for all API calls.
 - **Retry Logic**: Implement retry logic for failed requests where appropriate.
 - **Optimistic Updates**: Use optimistic updates for better UX where applicable.
 
 ### 17.4 Real-Time Features
+
 - **WebSocket Integration**: Real-time features must use WebSocket connections.
 - **Live Updates**: Leaderboards, Arena, Alliance must update in real-time.
 - **Presence**: Show online/offline status for users.
@@ -863,12 +915,14 @@ interface TenantContextType {
 ## 19. Netlify Deployment & Hosting
 
 ### 18.1 Hosting Platform
+
 - **Primary Hosting**: All deployments must be hosted on **Netlify** (www.netlify.com).
 - **Deployment Target**: Build a **fully functional system** that works in production on Netlify.
 - **Domain**: Use Netlify's default domain or configure custom domain as needed.
 - **Production-Ready**: The prototype must be deployable and fully functional on Netlify's platform, not just a static demo.
 
 ### 18.1.1 Fully Functional System Requirements
+
 - **CRITICAL**: The prototype must be built as a **production-ready, fully functional application** on Netlify.
 - All features must work end-to-end in the Netlify-hosted environment:
   - Authentication and user sessions
@@ -888,7 +942,9 @@ interface TenantContextType {
 ### 18.2 Netlify Configuration
 
 #### 18.2.1 Build Settings
+
 Create `netlify.toml` in the project root:
+
 ```toml
 [build]
   command = "npm run build"
@@ -904,6 +960,7 @@ Create `netlify.toml` in the project root:
 ```
 
 #### 18.2.2 Required Files
+
 - **`netlify.toml`**: Netlify configuration file (build settings, redirects, headers).
 - **`_redirects`** (optional): Alternative to netlify.toml redirects, placed in `public/` folder.
 - **`.nvmrc`** (recommended): Node version specification for consistent builds.
@@ -924,8 +981,10 @@ Create `netlify.toml` in the project root:
 - Set variables in Netlify dashboard: Site settings → Environment variables.
 
 ### 18.4 Redirects & Routing
+
 - **SPA Routing**: Configure redirects so all routes serve `index.html`.
 - **Netlify Redirects**: Use `netlify.toml` or `_redirects` file:
+
   ```toml
   [[redirects]]
     from = "/*"
@@ -934,7 +993,9 @@ Create `netlify.toml` in the project root:
   ```
 
 ### 18.5 Headers & Security
+
 - Configure security headers in `netlify.toml`:
+
   ```toml
   [[headers]]
     for = "/*"
@@ -948,11 +1009,13 @@ Create `netlify.toml` in the project root:
 ### 18.6 Continuous Deployment
 
 #### 18.6.1 Continuous Deployment
+
 - Connect GitHub/GitLab/Bitbucket repository to Netlify.
 - Enable automatic deployments on push to main/master branch.
 - Use branch deploys for preview deployments (PRs, feature branches).
 
 #### 18.6.2 Build Process
+
 1. Netlify detects changes in connected repository.
 2. Runs `npm install` (or `npm ci` for faster, reliable installs).
 3. Runs build command: `npm run build`.
@@ -962,15 +1025,20 @@ Create `netlify.toml` in the project root:
 ### 18.7 Environment Configuration
 
 #### 18.7.1 Development vs Production
+
 - Use environment variables to switch between dev and production APIs.
 - Example in code:
+
   ```ts
   const API_URL = import.meta.env.VITE_API_URL || 'https://api.bitnexus.com';
   ```
+
 - Set `VITE_API_URL` in Netlify environment variables.
 
 #### 18.7.2 Feature Flags
+
 - Use environment variables for feature flags:
+
   ```ts
   const ENABLE_FEATURE = import.meta.env.VITE_ENABLE_FEATURE === 'true';
   ```
@@ -978,12 +1046,14 @@ Create `netlify.toml` in the project root:
 ### 18.8 Netlify Functions & Backend Logic
 
 #### 18.8.1 Serverless Functions
+
 - **Required for Production**: Use Netlify Functions for any server-side logic needed for a fully functional system.
 - Create functions in `netlify/functions/` directory.
 - Functions are accessible at `/.netlify/functions/[function-name]`.
 - Functions can be written in TypeScript/JavaScript and support Node.js runtime.
 
 #### 18.8.2 When to Use Functions
+
 - OAuth token exchange (secure client secret handling)
 - Server-side API calls (hiding API keys)
 - Form processing
@@ -994,6 +1064,7 @@ Create `netlify.toml` in the project root:
 ### 18.9 Deployment Checklist
 
 Before deploying to Netlify:
+
 - [ ] `netlify.toml` configured correctly
 - [ ] Build command works locally: `npm run build`
 - [ ] All environment variables set in Netlify dashboard
@@ -1008,17 +1079,21 @@ Before deploying to Netlify:
 ### 18.10 Security Considerations
 
 #### 18.10.1 Environment Variables
+
 - Never commit sensitive keys to repository.
 - Use Netlify's environment variables for all secrets.
 - Rotate keys regularly.
 
 #### 18.10.2 HTTPS
+
 - Netlify provides free SSL certificates (Let's Encrypt).
 - HTTPS is enabled by default on all Netlify sites.
 - Ensure all API calls use HTTPS.
 
 #### 18.10.3 Content Security Policy
+
 Add CSP headers in `netlify.toml`:
+
 ```toml
 [[headers]]
   for = "/*"
@@ -1029,6 +1104,7 @@ Add CSP headers in `netlify.toml`:
 ### 18.11 Custom Domain Setup
 
 #### 18.11.1 Domain Configuration
+
 - Add custom domain in Netlify dashboard: Site settings → Domain management.
 - Follow Netlify's DNS configuration instructions.
 - SSL certificate is automatically provisioned.
@@ -1036,23 +1112,26 @@ Add CSP headers in `netlify.toml`:
 ### 18.12 Deployment Best Practices
 
 #### 18.12.1 Branch Deploys
+
 - Use branch deploys for preview environments.
 - Test feature branches before merging to main.
 - Use Netlify's deploy previews for pull requests.
 
 #### 18.12.2 Rollback Strategy
+
 - Netlify keeps deployment history.
 - Rollback to previous deployment via dashboard if issues occur.
 - Tag releases in Git for easy rollback reference.
 
 #### 18.12.3 Build Time Optimization
+
 - Use `.npmrc` with `package-lock.json` for faster installs.
 - Consider using `npm ci` instead of `npm install` in build command.
 - Cache `node_modules` if build times are slow (Netlify handles this automatically).
 
 ### 18.13 Netlify-Specific File Structure
 
-```
+```text
 prototype/
 ├── netlify.toml          # Netlify configuration
 ├── public/
@@ -1067,12 +1146,14 @@ prototype/
 ### 18.14 Troubleshooting
 
 #### 18.14.1 Common Issues
+
 - **404 on routes**: Ensure redirect rules are configured.
 - **Build failures**: Check Node version compatibility, verify `package.json` scripts.
 - **Environment variables not working**: Verify variable names start with `VITE_` for Vite.
 - **Slow builds**: Optimize dependencies, use `npm ci`, check for unnecessary files.
 
 #### 18.14.2 Debugging
+
 - Check Netlify deploy logs in dashboard.
 - Test build locally: `npm run build && npm run preview`.
 - Use Netlify CLI for local testing: `netlify dev`.
@@ -1080,12 +1161,14 @@ prototype/
 ### 18.15 Netlify CLI (Required for Full-Stack Development)
 
 #### 18.15.1 Local Development
+
 - **Install Netlify CLI**: `npm install -g netlify-cli` (or `npm install --save-dev netlify-cli`)
 - **Run local dev server**: `netlify dev` (starts local server with Functions support)
 - **Test functions locally**: Functions run locally at `http://localhost:8888/.netlify/functions/[name]`
 - **Environment variables**: Use `.env` file for local development (gitignored)
 
 #### 18.15.2 Testing Production Build Locally
+
 - Build production bundle: `npm run build`
 - Preview production build: `npm run preview` or `netlify dev --prod`
 - Verify all features work in production mode before deploying
@@ -1093,11 +1176,13 @@ prototype/
 ### 18.16 Full-Stack Application Patterns
 
 #### 18.16.1 API Integration Strategy
+
 - **Client-Side API Calls**: Make API calls from React components to:
   - Netlify Functions (`/.netlify/functions/[name]`)
   - External backend APIs (Elixir/Phoenix backend)
   - Third-party services
 - **Error Handling**: Implement proper error handling for all API calls:
+
   ```typescript
   try {
     const response = await fetch('/.netlify/functions/api-endpoint');
@@ -1109,6 +1194,7 @@ prototype/
   ```
 
 #### 18.16.2 Authentication Flow
+
 - **OAuth/SSO**: Use Netlify Functions for secure OAuth token exchange
 - **Session Management**: Store session tokens securely (httpOnly cookies via Functions or localStorage with proper security)
 - **Protected Routes**: Implement route guards that check authentication status
@@ -1116,11 +1202,13 @@ prototype/
 - **Multi-Tenant**: Include tenant selection in authentication flow
 
 #### 18.16.3 Form Handling
+
 - **Netlify Forms**: Use Netlify Forms for simple contact/feedback forms (automatic handling)
 - **Custom Forms**: For complex forms, use Netlify Functions to process submissions
 - **File Uploads**: Use Netlify Functions with Blobs storage or external storage (S3, Cloudinary)
 
 #### 18.16.4 State Management
+
 - **Client State**: Use React Context, Zustand, or Redux for client-side state
 - **Server State**: Use React Query or SWR for server state management and caching
 - **Real-Time State**: Use WebSocket connections or polling for real-time updates
@@ -1229,6 +1317,7 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 **CRITICAL**: Products have system-level base affiliate links that users' links are derived from.
 
 #### 21.2.1 Base Link Management
+
 - **Super Admin Control**: Super Admins can create, update, delete, and manage all base affiliate links for all products.
 - **Team Leader Control**: Team Leaders can create, update, delete, and manage base affiliate links for products in their alliances.
 - **Product Association**: Each base link is associated with a specific product.
@@ -1236,6 +1325,7 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 - **Base URL Configuration**: Products define their base URL (e.g., `https://www.xmev.io/ai`).
 
 #### 21.2.2 Link Rotation System
+
 - **Rotation Enabled**: Base links can have rotation enabled with configurable parameters.
 - **Max Uses**: Base links can have a maximum number of uses before rotation.
 - **Rotation Threshold**: System can trigger new link creation at a percentage threshold (e.g., 80%).
@@ -1251,6 +1341,7 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
   - `autoRotate`: Whether to automatically create new links when depleted
 
 #### 21.2.3 User Link Generation from Base Links
+
 - **Derived Links**: User affiliate links are derived from base affiliate links.
 - **Base Link Selection**: When a user creates an affiliate link:
   1. System finds an active base link for the product
@@ -1261,6 +1352,7 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 - **Automatic Updates**: If base link rotates, user links automatically update to use new base link.
 
 #### 21.2.4 Base Link API Endpoints
+
 - `GET /api/v1/products/:id/base-links` - Get all base links for a product
 - `POST /api/v1/products/:id/base-links` - Create new base link (Super Admin/Team Leader)
 - `PUT /api/v1/base-links/:id` - Update base link (Super Admin/Team Leader)
@@ -1269,6 +1361,7 @@ See `server/README.md` and `server/ACTIVITY_TRACKING.md` for detailed setup and 
 - `POST /api/v1/base-links/:id/rotate` - Manually trigger rotation (Super Admin/Team Leader)
 
 ### 21.3 Implementation Notes
+
 - **Dedicated Service**: Implement a dedicated `AffiliateLinkService` to handle all link-related operations.
 - **Base Link Service**: Implement `BaseAffiliateLinkService` for base link management.
 - **Rotation Logic**: Implement automatic rotation logic that monitors base link usage and triggers rotation.
@@ -1985,7 +2078,8 @@ Index files MUST include:
 
 **Development Planning**: For comprehensive production build plan with all phases, timelines, and requirements, see `prototype/docs/build-plan.md`. This document provides detailed breakdown of all 12 development phases, infrastructure setup, security requirements, testing strategy, and deployment plan.
 
-**IMPORTANT**: 
+**IMPORTANT**:
+
 - Always update the "Last Updated" date when making changes to this document or any documentation files. Use format: "Month Day, Year" (e.g., "December 4, 2025").
 - **CRITICAL**: All documentation files MUST be indexed in `prototype/docs/index.md` or `docs/index.md` so agents can discover and use them.
 - **MANDATORY**: Agents MUST complete the verification checklist (Section 0.0.0.1) before making any code changes.
