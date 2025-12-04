@@ -1,60 +1,54 @@
-import { useEffect, useState } from "react";
-
-import { Star, Users, TrendingUp, Upload, HelpCircle, Info } from "lucide-react";
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import { Star, Users, TrendingUp, Upload, HelpCircle, Info, Link as LinkIcon, Loader2 } from "lucide-react";
 
 import GradeInfo from "../components/GradeInfo";
-
 import SystemHelpModal from "../components/SystemHelpModal";
-
+import { useProducts } from "@/react-app/hooks/useProducts";
+import { productsService } from "@/react-app/services/products";
+import { affiliateService } from "@/react-app/services/affiliate";
+import { LoadingSpinner } from "@/react-app/components/LoadingSpinner";
+import { SkeletonCard } from "@/react-app/components/SkeletonLoader";
 import { getGradeColor, getGradeTextColor, sortProductsByGrade } from "../utils/gradeUtils";
-
-
-
-interface Product {
-
-  id: number;
-
-  name: string;
-
-  description: string;
-
-  grade: string;
-
-  daily_roi: number;
-
-  commission_rate: number;
-
-  user_count: number;
-
-  category: string;
-
-  image_url: string;
-
-}
-
-
+import { formatCurrency, formatPercentage } from "@/react-app/utils";
+import { SUCCESS_MESSAGES } from "@/react-app/constants";
+import type { Product } from "@/react-app/types";
 
 export default function MarketplacePage() {
-
-  const [products, setProducts] = useState<Product[]>([]);
-
-  const [activeTab, setActiveTab] = useState("partner");
-
+  const navigate = useNavigate();
+  const { products, loading, error, pagination } = useProducts();
+  const [activeTab, setActiveTab] = useState<string>("all");
   const [showGradeInfo, setShowGradeInfo] = useState(false);
-
   const [showHelpModal, setShowHelpModal] = useState(false);
+  const [generatingLink, setGeneratingLink] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
+  // Filter products
+  const filteredProducts = products.filter((p) => {
+    const matchesCategory = activeTab === "all" || p.category === activeTab;
+    const matchesSearch = !searchQuery || 
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.description?.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesCategory && matchesSearch;
+  });
 
+  const sortedProducts = sortProductsByGrade(filteredProducts);
 
-  useEffect(() => {
-
-    fetch("/api/products")
-
-      .then(res => res.json())
-
-      .then(data => setProducts(sortProductsByGrade(data)));
-
-  }, []);
+  const handleGenerateLink = async (productId: string) => {
+    try {
+      setGeneratingLink(productId);
+      const link = await affiliateService.generateLink(productId);
+      // TODO: Show success toast
+      console.log(SUCCESS_MESSAGES.LINK_CREATED);
+      // Navigate to affiliate manager to see the new link
+      navigate('/affiliate');
+    } catch (error) {
+      console.error('Failed to generate link:', error);
+      // TODO: Show error toast
+    } finally {
+      setGeneratingLink(null);
+    }
+  };
 
 
 
@@ -62,9 +56,24 @@ export default function MarketplacePage() {
 
 
 
-  return (
+  if (error) {
+    return (
+      <div className="p-4 pb-24 flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <p className="text-red-400 mb-4">{error}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-xl"
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
 
-    <div className="p-4 pb-24 space-y-6">
+  return (
+    <div className="p-4 pb-24 lg:pb-8 space-y-6">
 
       {/* Header */}
 
@@ -152,7 +161,18 @@ export default function MarketplacePage() {
 
       <div className="space-y-4">
 
-        {filteredProducts.map((product) => (
+        {loading ? (
+          <div className="grid grid-cols-1 gap-4">
+            <SkeletonCard />
+            <SkeletonCard />
+            <SkeletonCard />
+          </div>
+        ) : sortedProducts.length === 0 ? (
+          <div className="text-center py-12">
+            <p className="text-gray-400">No products found</p>
+          </div>
+        ) : (
+          sortedProducts.map((product) => (
 
           <div
 
@@ -244,7 +264,8 @@ export default function MarketplacePage() {
 
           </div>
 
-        ))}
+          ))
+        )}
 
       </div>
 

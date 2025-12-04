@@ -63,6 +63,9 @@ export const API_ENDPOINTS = {
   TENANT_CURRENT: '/api/v1/tenant/current',
   TENANT_SWITCH: '/api/v1/tenant/switch',
   TENANT_LIST: '/api/v1/tenant/list',
+  
+  // OAuth
+  OAUTH_BASE: '/api/v1/auth/oauth',
 } as const;
 
 // Routes

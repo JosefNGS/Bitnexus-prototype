@@ -7,9 +7,36 @@ export interface User {
   name?: string;
   avatar?: string;
   role?: string;
-  tenantId?: string;
+  tenantId: string; // Required for multi-tenant
+  profile?: UserProfile;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface UserProfile {
+  id: string;
+  userId: string;
+  tenantId: string;
+  username: string;
+  avatar?: string | null;
+  bio?: string | null;
+  socialLinks?: Record<string, string>;
+  walletAddress?: string | null;
+  twoFactorEnabled: boolean;
+  notificationsEnabled: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface ActivityLog {
+  id: string;
+  userId: string;
+  tenantId: string;
+  action: string;
+  details: Record<string, unknown>;
+  timestamp: string;
+  ipAddress?: string | null;
+  userAgent?: string | null;
 }
 
 // Tenant Types

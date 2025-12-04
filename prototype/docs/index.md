@@ -38,6 +38,7 @@ The **first deployment** of this prototype serves as a **comprehensive education
 ### Integration & Deployment
 - **[API Integration](./api-integration.md)** - Backend API communication patterns and contracts
 - **[Deployment Guide](./deployment-guide.md)** - Netlify deployment and production setup
+- **[Development Server](./development-server.md)** - Self-hosting server with mock APIs for testing
 
 ### Educational & Onboarding
 - **[Educational Guide](./educational-guide.md)** - Educational mission, content structure, and onboarding flows
@@ -50,17 +51,52 @@ The **first deployment** of this prototype serves as a **comprehensive education
 
 ## Quick Start
 
+### Option 1: With Development Server (Recommended for Testing)
+
+1. **Install React dependencies:**
+   ```bash
+   npm install
+   ```
+
+2. **Start the mock API server:**
+   ```bash
+   cd server
+   npm install
+   npm run dev
+   ```
+
+3. **Configure React app** (create `.env` in prototype root):
+   ```
+   VITE_API_URL=http://localhost:3001
+   ```
+
+4. **Start React dev server** (in another terminal):
+   ```bash
+   npm run dev
+   ```
+
+5. **Login with demo credentials:**
+   - Email: `demo@bitnexus.com`
+   - Password: `demo123`
+
+### Option 2: With Real Backend
+
 1. **Install dependencies:**
    ```bash
    npm install
    ```
 
-2. **Start development server:**
+2. **Configure API URL** in `.env`:
+   ```
+   VITE_API_URL=https://your-backend-api.com
+   ```
+
+3. **Start development server:**
    ```bash
    npm run dev
    ```
 
-3. **Build for production:**
+4. **Build for production:**
    ```bash
    npm run build
    ```

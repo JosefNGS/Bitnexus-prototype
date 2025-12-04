@@ -6,7 +6,7 @@ import { API_ENDPOINTS, STORAGE_KEYS } from '@/react-app/constants';
 interface AuthContextType {
   user: User | null;
   isPending: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, tenantId?: string) => Promise<void>;
   logout: () => void;
   exchangeCodeForSessionToken: () => Promise<void>;
   refreshToken: () => Promise<void>;
@@ -47,11 +47,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     checkSession();
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, tenantId?: string) => {
     try {
       const response = await apiClient.post<{ user: User; token: string }>(
         API_ENDPOINTS.AUTH_LOGIN,
-        { email, password }
+        { email, password, tenantId }
       );
 
       if (response.data) {
@@ -59,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(user);
         localStorage.setItem(STORAGE_KEYS.TOKEN, token);
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+        
+        // Store tenant ID separately for quick access
+        if (user.tenantId) {
+          localStorage.setItem(STORAGE_KEYS.TENANT_ID, user.tenantId);
+        }
       } else {
         throw new Error('Login failed');
       }
@@ -101,6 +106,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(user);
         localStorage.setItem(STORAGE_KEYS.TOKEN, token);
         localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+        
+        // Store tenant ID separately for quick access
+        if (user.tenantId) {
+          localStorage.setItem(STORAGE_KEYS.TENANT_ID, user.tenantId);
+        }
       } else {
         throw new Error('Token exchange failed');
       }
