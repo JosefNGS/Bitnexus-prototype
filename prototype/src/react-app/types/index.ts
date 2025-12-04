@@ -1,13 +1,16 @@
 // Core Types for BitNexus Prototype
 
 // User Types
+export type UserRole = 'super_admin' | 'admin' | 'network_builder' | 'team_leader' | 'affiliate_marketer' | 'newbie';
+
 export interface User {
   id: string;
   email: string;
   name?: string;
   avatar?: string;
-  role?: string;
+  role: UserRole;
   tenantId: string; // Required for multi-tenant
+  isSuperAdmin?: boolean; // Only for developers/system owners
   profile?: UserProfile;
   createdAt?: string;
   updatedAt?: string;
@@ -20,10 +23,48 @@ export interface UserProfile {
   username: string;
   avatar?: string | null;
   bio?: string | null;
+  // Contact Information
+  phoneNumber?: string | null;
+  email?: string | null; // Can be different from user.email
+  // Address Information
+  address?: Address | null;
+  // Social & Professional
   socialLinks?: Record<string, string>;
+  website?: string | null;
+  company?: string | null;
+  jobTitle?: string | null;
+  // Financial
   walletAddress?: string | null;
+  paymentMethods?: PaymentMethod[];
+  // Security & Preferences
   twoFactorEnabled: boolean;
   notificationsEnabled: boolean;
+  emailNotifications?: boolean;
+  smsNotifications?: boolean;
+  // Additional Metadata
+  timezone?: string | null;
+  locale?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Address {
+  street?: string | null;
+  city?: string | null;
+  state?: string | null;
+  postalCode?: string | null;
+  country?: string | null;
+  formatted?: string | null; // Full formatted address
+}
+
+export interface PaymentMethod {
+  id: string;
+  type: 'bank_account' | 'paypal' | 'crypto_wallet' | 'stripe' | 'other';
+  provider?: string | null;
+  accountName?: string | null;
+  accountNumber?: string | null; // Last 4 digits for display
+  isDefault: boolean;
+  isVerified: boolean;
   createdAt: string;
   updatedAt: string;
 }

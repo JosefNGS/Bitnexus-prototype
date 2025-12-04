@@ -6,6 +6,8 @@
   command = "npm run build"
   # Publish directory - Vite outputs to 'dist' by default
   publish = "dist"
+  # Functions directory - Netlify Functions for n8n integration
+  functions = "netlify/functions"
 
 [build.environment]
   # Node version for consistent builds

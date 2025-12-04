@@ -33,7 +33,9 @@ const mockData = {
       email: 'demo@bitnexus.com',
       name: 'Demo User',
       password: bcrypt.hashSync('demo123', 10),
+      role: 'affiliate_marketer',
       tenantId: 'tenant-1',
+      isSuperAdmin: false,
       profile: {
         id: 'profile-1',
         userId: '1',
@@ -41,10 +43,73 @@ const mockData = {
         username: 'demo_user',
         avatar: null,
         bio: 'Demo user profile',
-        socialLinks: {},
+        phoneNumber: '+1-555-0100',
+        email: 'demo@bitnexus.com',
+        address: {
+          street: '123 Main Street',
+          city: 'New York',
+          state: 'NY',
+          postalCode: '10001',
+          country: 'USA',
+          formatted: '123 Main Street, New York, NY 10001, USA',
+        },
+        website: 'https://example.com',
+        company: 'Demo Company',
+        jobTitle: 'Affiliate Marketer',
+        socialLinks: {
+          twitter: 'https://twitter.com/demo_user',
+          linkedin: 'https://linkedin.com/in/demo_user',
+        },
         walletAddress: null,
+        paymentMethods: [],
         twoFactorEnabled: false,
         notificationsEnabled: true,
+        emailNotifications: true,
+        smsNotifications: false,
+        timezone: 'America/New_York',
+        locale: 'en-US',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      activityLog: [],
+    },
+    {
+      id: 'admin-1',
+      email: 'admin@bitnexus.com',
+      name: 'Super Admin',
+      password: bcrypt.hashSync('admin123', 10),
+      role: 'super_admin',
+      tenantId: 'system', // Super Admin has system-wide access
+      isSuperAdmin: true,
+      profile: {
+        id: 'profile-admin-1',
+        userId: 'admin-1',
+        tenantId: 'system',
+        username: 'super_admin',
+        avatar: null,
+        bio: 'System Administrator',
+        phoneNumber: '+1-555-0001',
+        email: 'admin@bitnexus.com',
+        address: {
+          street: '456 Admin Avenue',
+          city: 'San Francisco',
+          state: 'CA',
+          postalCode: '94102',
+          country: 'USA',
+          formatted: '456 Admin Avenue, San Francisco, CA 94102, USA',
+        },
+        website: 'https://bitnexus.com',
+        company: 'BitNexus',
+        jobTitle: 'Super Administrator',
+        socialLinks: {},
+        walletAddress: null,
+        paymentMethods: [],
+        twoFactorEnabled: true, // 2FA required for Super Admin
+        notificationsEnabled: true,
+        emailNotifications: true,
+        smsNotifications: true,
+        timezone: 'America/Los_Angeles',
+        locale: 'en-US',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       },
@@ -63,10 +128,28 @@ const mockData = {
         username: 'user_two',
         avatar: null,
         bio: 'User two profile',
+        phoneNumber: '+1-555-0200',
+        email: 'user2@bitnexus.com',
+        address: {
+          street: '789 Second Street',
+          city: 'Chicago',
+          state: 'IL',
+          postalCode: '60601',
+          country: 'USA',
+          formatted: '789 Second Street, Chicago, IL 60601, USA',
+        },
+        website: null,
+        company: null,
+        jobTitle: null,
         socialLinks: {},
         walletAddress: null,
+        paymentMethods: [],
         twoFactorEnabled: false,
         notificationsEnabled: true,
+        emailNotifications: true,
+        smsNotifications: false,
+        timezone: 'America/Chicago',
+        locale: 'en-US',
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       },
@@ -173,9 +256,12 @@ const authenticateToken = (req, res, next) => {
       return res.status(401).json({ error: 'User not found' });
     }
 
-    // Verify tenant access
-    if (decoded.tenantId && user.tenantId !== decoded.tenantId) {
-      return res.status(403).json({ error: 'Tenant access denied' });
+    // Super Admin can access all tenants
+    if (!user.isSuperAdmin) {
+      // Verify tenant access for non-admin users
+      if (decoded.tenantId && user.tenantId !== decoded.tenantId) {
+        return res.status(403).json({ error: 'Tenant access denied' });
+      }
     }
 
     // Attach full user and profile to request
@@ -214,10 +300,10 @@ app.post(`${API_PREFIX}/auth/login`, async (req, res) => {
     return res.status(403).json({ error: 'Tenant not found' });
   }
 
-  // Ensure user has access to requested tenant
-  if (requestedTenantId !== user.tenantId) {
+  // Super Admin can access all tenants, others must match their tenant
+  if (!user.isSuperAdmin && requestedTenantId !== user.tenantId) {
     // In real system, check if user has access to multiple tenants
-    // For now, only allow login to user's primary tenant
+    // For now, only allow login to user's primary tenant (unless Super Admin)
     return res.status(403).json({ error: 'Access denied to this tenant' });
   }
 
@@ -230,10 +316,21 @@ app.post(`${API_PREFIX}/auth/login`, async (req, res) => {
       username: user.email.split('@')[0],
       avatar: null,
       bio: null,
+      phoneNumber: null,
+      email: user.email,
+      address: null,
+      website: null,
+      company: null,
+      jobTitle: null,
       socialLinks: {},
       walletAddress: null,
+      paymentMethods: [],
       twoFactorEnabled: false,
       notificationsEnabled: true,
+      emailNotifications: true,
+      smsNotifications: false,
+      timezone: 'UTC',
+      locale: 'en-US',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -258,12 +355,17 @@ app.post(`${API_PREFIX}/auth/login`, async (req, res) => {
     { expiresIn: '24h' }
   );
 
+  // Super Admin can access all tenants
+  const effectiveTenantId = user.isSuperAdmin ? (requestedTenantId || 'system') : requestedTenantId;
+
   res.json({
     user: {
       id: user.id,
       email: user.email,
       name: user.name,
-      tenantId: requestedTenantId,
+      role: user.role || 'affiliate_marketer',
+      isSuperAdmin: user.isSuperAdmin || false,
+      tenantId: effectiveTenantId,
       profile: user.profile,
     },
     token,

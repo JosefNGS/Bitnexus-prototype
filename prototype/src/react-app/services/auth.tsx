@@ -6,6 +6,7 @@ import { API_ENDPOINTS, STORAGE_KEYS } from '@/react-app/constants';
 interface AuthContextType {
   user: User | null;
   isPending: boolean;
+  isSuperAdmin: boolean;
   login: (email: string, password: string, tenantId?: string) => Promise<void>;
   logout: () => void;
   exchangeCodeForSessionToken: () => Promise<void>;
@@ -17,6 +18,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isPending, setIsPending] = useState(true);
+  
+  // Super Admin check - only for developers/system owners
+  const isSuperAdmin = user?.isSuperAdmin === true || user?.role === 'super_admin';
 
   useEffect(() => {
     // Check for existing session
@@ -138,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isPending, login, logout, exchangeCodeForSessionToken, refreshToken }}>
+    <AuthContext.Provider value={{ user, isPending, isSuperAdmin, login, logout, exchangeCodeForSessionToken, refreshToken }}>
       {children}
     </AuthContext.Provider>
   );
