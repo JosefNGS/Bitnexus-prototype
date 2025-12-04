@@ -1,4 +1,8 @@
-import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
+import type { HandlerEvent, HandlerContext } from '@netlify/functions';
+import { withSecurity, SecurityContext, validateMethod, validateBody } from './middleware/security';
+import { callN8nWebhook, getN8nWebhookUrl } from './utils/n8n';
+import { createSuccessResponse, handleFunctionError } from './utils/errors';
+import { trackActivity } from './utils/activity';
 
 /**
  * Netlify Function to compose marketing emails with video embedding via n8n workflow
@@ -17,110 +21,94 @@ import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
  *   ]
  * }
  */
-export const handler: Handler = async (
+async function composeEmailHandler(
   event: HandlerEvent,
-  context: HandlerContext
-) => {
-  if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: 'Method not allowed' }),
-    };
+  context: HandlerContext,
+  security: SecurityContext
+) {
+  // Validate HTTP method
+  const methodCheck = validateMethod(event, ['POST']);
+  if (!methodCheck.valid) {
+    return methodCheck.error!;
   }
 
   try {
-    // 1. Authenticate request
-    const authHeader = event.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return {
-        statusCode: 401,
-        body: JSON.stringify({ error: 'Unauthorized' }),
-      };
+    // Parse and validate request body
+    const body = JSON.parse(event.body || '{}');
+    const bodyCheck = validateBody(body, ['recipients', 'subject']);
+    if (!bodyCheck.valid) {
+      return bodyCheck.error!;
     }
 
-    const token = authHeader.replace('Bearer ', '');
-    // TODO: Verify JWT token
-
-    // 2. Parse request body
-    const body = JSON.parse(event.body || '{}');
     const { recipients, subject, videoUrl, ctas, templateId } = body;
 
-    if (!recipients || !Array.isArray(recipients) || recipients.length === 0) {
+    // Validate recipients is an array
+    if (!Array.isArray(recipients) || recipients.length === 0) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ error: 'Missing required field: recipients (array)' }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          success: false,
+          error: 'recipients must be a non-empty array',
+        }),
       };
     }
 
-    if (!subject) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: 'Missing required field: subject' }),
-      };
-    }
+    // Get n8n webhook URL
+    const n8nWebhookUrl = getN8nWebhookUrl('N8N_EMAIL_COMPOSE_WEBHOOK_URL');
 
-    // 3. Get n8n webhook URL
-    const n8nWebhookUrl = process.env.N8N_EMAIL_COMPOSE_WEBHOOK_URL;
-    if (!n8nWebhookUrl) {
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: 'n8n webhook URL not configured' }),
-      };
-    }
-
-    // 4. Call n8n webhook
-    const n8nResponse = await fetch(n8nWebhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.N8N_API_KEY || ''}`,
+    // Call n8n webhook with user context
+    const workflowResult = await callN8nWebhook(
+      {
+        url: n8nWebhookUrl,
+        timeout: 30000,
+        verifySignature: process.env.N8N_WEBHOOK_SECRET ? true : false,
       },
-      body: JSON.stringify({
+      {
         recipients,
         subject,
         videoUrl,
         ctas: ctas || [],
         templateId,
-        // TODO: Include userId and tenantId
-      }),
-    });
-
-    if (!n8nResponse.ok) {
-      const errorText = await n8nResponse.text();
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ 
-          error: 'n8n workflow failed',
-          details: errorText 
-        }),
-      };
-    }
-
-    const workflowResult = await n8nResponse.json();
-
-    // 5. TODO: Track activity
-
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
       },
-      body: JSON.stringify({
-        success: true,
-        emailId: workflowResult.emailId,
-        sentCount: workflowResult.sentCount,
-        failedCount: workflowResult.failedCount,
-      }),
-    };
+      security.user
+    );
+
+    // Track activity
+    await trackActivity(
+      'compose-email',
+      security.user,
+      'email_composed',
+      {
+        recipientCount: recipients.length,
+        subject,
+        emailId: (workflowResult as { emailId?: string }).emailId,
+        sentCount: (workflowResult as { sentCount?: number }).sentCount,
+      },
+      true
+    );
+
+    // Return success response
+    return createSuccessResponse({
+      emailId: (workflowResult as { emailId?: string }).emailId,
+      sentCount: (workflowResult as { sentCount?: number }).sentCount,
+      failedCount: (workflowResult as { failedCount?: number }).failedCount,
+    });
   } catch (error) {
-    console.error('Error composing email:', error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ 
-        error: 'Internal server error',
-        message: error instanceof Error ? error.message : 'Unknown error'
-      }),
-    };
+    // Track failed activity
+    await trackActivity(
+      'compose-email',
+      security.user,
+      'email_composition_failed',
+      { error: error instanceof Error ? error.message : 'Unknown error' },
+      false,
+      error instanceof Error ? error.message : 'Unknown error'
+    );
+
+    return handleFunctionError(error);
   }
-};
+}
+
+// Export handler with security middleware
+export const handler = withSecurity(composeEmailHandler, 'compose-email');
 

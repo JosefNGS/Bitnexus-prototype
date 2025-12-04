@@ -429,6 +429,8 @@ Each n8n workflow should follow this structure:
 7. Response Node - Return formatted content
 ```
 
+**For complete workflow setup instructions**, including detailed node configurations, code examples, and testing procedures, see [n8n Workflow Setup Guide](./n8n-workflow-setup.md).
+
 ### Workflow Configuration
 
 **Webhook Settings**:
@@ -653,6 +655,7 @@ All Netlify Functions should log:
 
 ## Related Documentation
 
+- **[n8n Workflow Setup Guide](./n8n-workflow-setup.md)** - **NEW**: Detailed step-by-step workflow configuration instructions
 - [Netlify Functions README](../netlify/functions/README.md) - Detailed function documentation
 - [Deployment Guide](./deployment-guide.md) - Netlify deployment instructions
 - [API Integration](./api-integration.md) - API integration patterns
@@ -668,6 +671,13 @@ All Netlify Functions should log:
 5. **Advanced Scheduling**: Complex scheduling and conditional workflows
 6. **Multi-tenant Workflows**: Tenant-specific workflow configurations
 7. **Workflow Analytics**: Track workflow performance and usage
+
+---
+
+**Related Documentation**:
+- [n8n Workflow Setup Guide](./n8n-workflow-setup.md) - Detailed workflow configuration instructions
+- [Netlify Functions README](../netlify/functions/README.md) - Function implementation details
+- [Security Guide](../netlify/functions/SECURITY.md) - Security features and best practices
 
 ---
 

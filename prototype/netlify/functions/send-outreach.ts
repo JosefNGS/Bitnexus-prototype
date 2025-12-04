@@ -1,4 +1,8 @@
-import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
+import type { HandlerEvent, HandlerContext } from '@netlify/functions';
+import { withSecurity, SecurityContext, validateMethod, validateBody } from './middleware/security';
+import { callN8nWebhook, getN8nWebhookUrl } from './utils/n8n';
+import { createSuccessResponse, handleFunctionError } from './utils/errors';
+import { trackActivity } from './utils/activity';
 
 /**
  * Netlify Function to send automated outreach and follow-ups via n8n workflow
@@ -10,95 +14,96 @@ import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
  * {
  *   "sequenceId": "seq_123",
  *   "recipients": ["email1@example.com"],
- *   "templateId": "template_456"
+ *   "templateId": "template_456",
+ *   "delayHours": 24
  * }
  */
-export const handler: Handler = async (
+async function sendOutreachHandler(
   event: HandlerEvent,
-  context: HandlerContext
-) => {
-  if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: 'Method not allowed' }),
-    };
+  context: HandlerContext,
+  security: SecurityContext
+) {
+  // Validate HTTP method
+  const methodCheck = validateMethod(event, ['POST']);
+  if (!methodCheck.valid) {
+    return methodCheck.error!;
   }
 
   try {
-    const authHeader = event.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return {
-        statusCode: 401,
-        body: JSON.stringify({ error: 'Unauthorized' }),
-      };
+    // Parse and validate request body
+    const body = JSON.parse(event.body || '{}');
+    const bodyCheck = validateBody(body, ['recipients']);
+    if (!bodyCheck.valid) {
+      return bodyCheck.error!;
     }
 
-    const token = authHeader.replace('Bearer ', '');
-    const body = JSON.parse(event.body || '{}');
-    const { sequenceId, recipients, templateId, delayHours } = body;
+    const { sequenceId, recipients, templateId, delayHours = 24 } = body;
 
-    if (!recipients || !Array.isArray(recipients) || recipients.length === 0) {
+    // Validate recipients is an array
+    if (!Array.isArray(recipients) || recipients.length === 0) {
       return {
         statusCode: 400,
-        body: JSON.stringify({ error: 'Missing required field: recipients (array)' }),
-      };
-    }
-
-    const n8nWebhookUrl = process.env.N8N_OUTREACH_WEBHOOK_URL;
-    if (!n8nWebhookUrl) {
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: 'n8n webhook URL not configured' }),
-      };
-    }
-
-    const n8nResponse = await fetch(n8nWebhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.N8N_API_KEY || ''}`,
-      },
-      body: JSON.stringify({
-        sequenceId,
-        recipients,
-        templateId,
-        delayHours: delayHours || 24,
-      }),
-    });
-
-    if (!n8nResponse.ok) {
-      const errorText = await n8nResponse.text();
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ 
-          error: 'n8n workflow failed',
-          details: errorText 
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          success: false,
+          error: 'recipients must be a non-empty array',
         }),
       };
     }
 
-    const workflowResult = await n8nResponse.json();
+    // Get n8n webhook URL
+    const n8nWebhookUrl = getN8nWebhookUrl('N8N_OUTREACH_WEBHOOK_URL');
 
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
+    // Call n8n webhook with user context
+    const workflowResult = await callN8nWebhook(
+      {
+        url: n8nWebhookUrl,
+        timeout: 30000,
+        verifySignature: process.env.N8N_WEBHOOK_SECRET ? true : false,
       },
-      body: JSON.stringify({
-        success: true,
-        outreachId: workflowResult.outreachId,
-        scheduledCount: workflowResult.scheduledCount,
-      }),
-    };
+      {
+        sequenceId,
+        recipients,
+        templateId,
+        delayHours,
+      },
+      security.user
+    );
+
+    // Track activity
+    await trackActivity(
+      'send-outreach',
+      security.user,
+      'outreach_sent',
+      {
+        sequenceId,
+        recipientCount: recipients.length,
+        delayHours,
+        outreachId: (workflowResult as { outreachId?: string }).outreachId,
+      },
+      true
+    );
+
+    // Return success response
+    return createSuccessResponse({
+      outreachId: (workflowResult as { outreachId?: string }).outreachId,
+      scheduledCount: (workflowResult as { scheduledCount?: number }).scheduledCount,
+    });
   } catch (error) {
-    console.error('Error sending outreach:', error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ 
-        error: 'Internal server error',
-        message: error instanceof Error ? error.message : 'Unknown error'
-      }),
-    };
+    // Track failed activity
+    await trackActivity(
+      'send-outreach',
+      security.user,
+      'outreach_failed',
+      { error: error instanceof Error ? error.message : 'Unknown error' },
+      false,
+      error instanceof Error ? error.message : 'Unknown error'
+    );
+
+    return handleFunctionError(error);
   }
-};
+}
+
+// Export handler with security middleware
+export const handler = withSecurity(sendOutreachHandler, 'send-outreach');
 

@@ -4,7 +4,7 @@ import { apiClient } from './api';
 import { API_ENDPOINTS } from '@/react-app/constants';
 import type { ArenaData, LeaderboardEntry } from '@/react-app/types';
 
-export interface LeaderboardFilters {
+export interface LeaderboardFilters extends Record<string, unknown> {
   metric?: 'earnings' | 'volume' | 'growth' | 'streaks';
   timeframe?: 'daily' | 'weekly' | 'monthly' | 'all-time';
   limit?: number;

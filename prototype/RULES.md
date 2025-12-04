@@ -445,6 +445,7 @@ BitNexus/
 ### 4.3 Page Component Structure
 
 Each page should follow this structure:
+
 ```tsx
 export default function PageName() {
   // 1. State declarations
@@ -495,6 +496,7 @@ export default function PageName() {
 ## 6. Key Features & Pages
 
 ### 6.1 Core Pages (12 Total)
+
 1. **Login** (`/login`) – Multi-tenant authentication gateway with tenant selection
 2. **Global Arena** (`/`) – Network status, leaderboards
 3. **Dashboard** (`/dashboard`) – Fortuna Command, NXC balance, performance
@@ -758,9 +760,11 @@ Before considering a page/feature complete, verify:
 ### 16.3 User Profiles
 
 #### 16.3.1 Profile Structure
+
 Every user has a comprehensive profile with the following fields:
 
 **Basic Information:**
+
 - `username`: Unique username within tenant
 - `avatar`: Profile picture URL
 - `bio`: User biography/description
@@ -768,6 +772,7 @@ Every user has a comprehensive profile with the following fields:
 - `phoneNumber`: Contact phone number
 
 **Address Information:**
+
 - `address`: Complete address object with:
   - `street`: Street address
   - `city`: City
@@ -777,22 +782,26 @@ Every user has a comprehensive profile with the following fields:
   - `formatted`: Full formatted address string
 
 **Professional Information:**
+
 - `website`: Personal or business website
 - `company`: Company name
 - `jobTitle`: Job title or role
 
 **Social & Financial:**
+
 - `socialLinks`: Object with social media links (Twitter, LinkedIn, etc.)
 - `walletAddress`: Cryptocurrency wallet address
 - `paymentMethods`: Array of payment methods (bank accounts, PayPal, crypto wallets, Stripe, etc.)
 
 **Security & Preferences:**
+
 - `twoFactorEnabled`: 2FA status (required for Admin and Super Admin)
 - `notificationsEnabled`: Global notification toggle
 - `emailNotifications`: Email notification preference
 - `smsNotifications`: SMS notification preference
 
 **Localization:**
+
 - `timezone`: User's timezone (e.g., 'America/New_York')
 - `locale`: User's locale (e.g., 'en-US')
 
@@ -968,11 +977,13 @@ Create `netlify.toml` in the project root:
 ### 18.3 Build Configuration
 
 #### 18.3.1 Vite Build Output
+
 - Ensure `vite.config.ts` outputs to `dist/` directory (default).
 - Verify build command: `npm run build` produces optimized production bundle.
 - Check that `index.html` is in the root of the build output.
 
 #### 18.3.2 Environment Variables
+
 - Use Netlify's environment variables for:
   - API endpoints (if connecting to backend)
   - Feature flags
@@ -1239,12 +1250,14 @@ Before deploying to production on Netlify, ensure:
 ## 20. Self-Hosting & Development Server
 
 ### 19.1 Server Folder Structure
+
 - The `prototype/server/` directory contains a standalone development server
 - This server provides mock API endpoints for testing the React prototype
 - **Purpose**: Enable self-hosting and local testing without requiring the full Elixir backend
 - **Separation**: Server code is independent and does not share code with Elixir apps
 
 ### 19.2 Server Features
+
 - **Mock API Endpoints**: All endpoints required by the React prototype
 - **JWT Authentication**: Token-based authentication for testing
 - **Multi-Tenant Support**: Full multi-tenant authentication and data isolation
@@ -1255,6 +1268,7 @@ Before deploying to production on Netlify, ensure:
 - **Production Mode**: Can serve the built React app
 
 ### 19.3 Multi-Tenant Authentication
+
 - **Tenant Selection**: Users must select a tenant during login
 - **Tenant Isolation**: All data is filtered by tenant ID
 - **JWT Tokens**: Include tenant ID and profile ID
@@ -1262,6 +1276,7 @@ Before deploying to production on Netlify, ensure:
 - **Profile Association**: Every user action is tracked with tenant context
 
 ### 19.4 User Profiles
+
 - **Automatic Creation**: Profiles are created automatically on first login
 - **Profile Data**: Includes username, bio, social links, wallet address, 2FA settings
 - **Profile Updates**: Users can update their profile via `/api/v1/profile`
@@ -1395,6 +1410,7 @@ prototype/
 ```
 
 #### 22.1.2 Function Requirements
+
 - **TypeScript**: All functions must be written in TypeScript
 - **Error Handling**: Comprehensive error handling with proper HTTP status codes
 - **Authentication**: Verify JWT tokens from requests
@@ -1405,6 +1421,7 @@ prototype/
 ### 22.2 n8n Workflow Integration
 
 #### 22.2.1 Workflow Trigger Pattern
+
 ```typescript
 // Example: Generate social media content
 export const handler = async (event: HandlerEvent) => {
@@ -1417,6 +1434,7 @@ export const handler = async (event: HandlerEvent) => {
 ```
 
 #### 22.2.2 n8n Webhook Configuration
+
 - **Webhook URLs**: Store n8n webhook URLs in Netlify environment variables
 - **Authentication**: Use API keys or tokens for n8n authentication
 - **Payload Structure**: Send consistent payload structure to n8n
@@ -1461,6 +1479,7 @@ const handleGenerateContent = async () => {
 **CRITICAL**: Alliances are product-focused groups where team members collaborate to sell specific products.
 
 #### 23.1.1 Core Concepts
+
 - **Product-Focused**: Each alliance is dedicated to selling one or more specific products
 - **Group-Based**: Alliances work like groups with shared goals and collaboration
 - **Team Leadership**: Team leaders can run and manage their alliances
@@ -1483,6 +1502,7 @@ Organization
 ### 23.2 Alliance Features
 
 #### 23.2.1 Alliance Dashboard
+
 - **All Alliances View**: Display all alliances user is part of (users can be in multiple alliances)
 - **Alliance Metrics**: Show metrics for each alliance (sales, team size, performance, conversion rates)
 - **Product Association**: Display which products each alliance is selling (primary and additional products)
@@ -1491,6 +1511,7 @@ Organization
 - **Status Indicators**: Show alliance status (active, recruiting, disbanded)
 
 #### 23.2.2 Alliance Management (Team Leaders)
+
 - **Create Alliance**: Team leaders can create new alliances for specific products
   - Select primary product from Marketplace
   - Add additional products (optional)
@@ -1503,6 +1524,7 @@ Organization
 - **Status Management**: Change alliance status (active, recruiting, disbanded)
 
 #### 23.2.3 Alliance Integration
+
 - **Forum Integration**: Forum posts are connected to specific alliances via `forumId`
 - **Chat Integration**: Alliance-specific chat groups (`chatId`) for real-time collaboration
 - **Event Integration**: Alliance events and webinars
@@ -1510,11 +1532,13 @@ Organization
 - **Multi-Alliance Support**: Users can be members of multiple alliances simultaneously
 
 #### 23.2.4 Alliance Data Model
+
 - **Alliance Type**: Includes `id`, `name`, `description`, `productId`, `productIds[]`, `leaderId`, `status`, `forumId`, `chatId`, `metrics`, `memberCount`
 - **AllianceMetrics Type**: Includes `totalSales`, `teamVolume`, `activeMembers`, `totalEarnings`, `conversionRate`, `averageOrderValue`, `lastActivityAt`
 - **AllianceMember Type**: Includes `id`, `allianceId`, `userId`, `role` (leader/member), `tier`, `volume`, `earnings`, `status`, `joinedAt`, `lastActivityAt`
 
 #### 23.2.5 Alliance API Endpoints
+
 - `GET /api/v1/alliances` - List all alliances user is member of
 - `GET /api/v1/alliances/:id` - Get alliance details
 - `POST /api/v1/alliances` - Create alliance (Team Leaders only)
@@ -1536,12 +1560,14 @@ Organization → Product → User → Products
 ```
 
 #### 23.3.2 Flow Components
+
 - **Organization**: Top-level entity managing multiple products
 - **Product**: Specific product being sold by alliances
 - **User**: Individual affiliate marketer or team member
 - **Products**: Multiple products user can access through their alliances
 
 #### 23.3.3 Implementation
+
 - **Organization Management**: Manage organizations and their products
 - **Product Assignment**: Assign products to users through alliances
 - **User Access**: Users access products through their alliance memberships
@@ -1559,6 +1585,7 @@ Organization → Product → User → Products
 **CRITICAL**: The Alliance Forum must be a fully functional forum system integrated with alliances.
 
 #### 24.1.1 Core Features
+
 - **Thread Creation**: Users can create discussion threads
 - **Replies**: Users can reply to threads and other replies
 - **Tags**: Threads can be tagged for categorization
@@ -1571,6 +1598,7 @@ Organization → Product → User → Products
 ### 24.2 Forum Structure
 
 #### 24.2.1 Thread Organization
+
 - **Alliance-Specific**: Threads belong to specific alliances
 - **Categories**: Organize threads by category (General, Strategy, Support, etc.)
 - **Tags**: Multiple tags per thread for flexible categorization
@@ -1578,6 +1606,7 @@ Organization → Product → User → Products
 - **Locked Threads**: Moderators can lock threads
 
 #### 24.2.2 Post Features
+
 - **Rich Text**: Support for markdown, links, images
 - **Editing**: Users can edit their own posts (marked as edited)
 - **Deletion**: Users can delete their own posts (or Team Leaders can delete any)
@@ -1878,6 +1907,7 @@ Organization → Product → User → Products
 - **Access Logging**: All Super Admin login attempts are logged with IP and device info
 
 **Super Admin Dashboard:**
+
 - **System Overview**: System-wide metrics, user counts, activity summaries
 - **User Management**: Search, filter, and manage all users
 - **Tenant Management**: View and manage all tenants
@@ -1889,6 +1919,7 @@ Organization → Product → User → Products
 ### 29.2 Permission System
 
 #### 29.2.1 Role-Based Access Control
+
 - **Feature Access**: Different features available based on role
 - **Data Access**: Access to data based on role and alliance membership
 - **Action Permissions**: Permissions for actions (create, edit, delete)
@@ -1896,12 +1927,14 @@ Organization → Product → User → Products
 - **Super Admin Override**: Super Admin has unrestricted access to all features and data
 
 #### 29.2.2 Permission Checks
+
 - **Frontend Checks**: UI elements hidden/shown based on permissions
 - **Backend Validation**: All API endpoints validate permissions
 - **Activity Logging**: All permission checks logged for audit
 - **Super Admin Bypass**: Super Admin can bypass all permission checks (with audit logging)
 
 #### 29.2.3 Super Admin Security
+
 - **Access Control**: Super Admin access is restricted to developers/system owners only
 - **Account Creation**: Super Admin accounts can only be created by existing Super Admins or system initialization
 - **Role Assignment**: Super Admin role cannot be assigned through normal user flows
@@ -1911,6 +1944,7 @@ Organization → Product → User → Products
 ### 29.3 Permission System Implementation
 
 #### 29.3.1 Permission Types
+
 The system uses granular permissions for feature access:
 - **Alliance Permissions**: `alliance:create`, `alliance:update`, `alliance:delete`, `alliance:view`, `alliance:join`, `alliance:leave`, `alliance:manage_members`, `alliance:view_metrics`
 - **Forum Permissions**: `forum:create_thread`, `forum:update_thread`, `forum:delete_thread`, `forum:pin_thread`, `forum:lock_thread`, `forum:create_post`, `forum:update_post`, `forum:delete_post`, `forum:moderate`
@@ -2073,6 +2107,39 @@ Index files MUST include:
 - Agents must update documentation as part of the change process
 
 ---
+
+**Last Updated**: December 4, 2025
+
+## 31. User Registration & Role Assignment
+
+### 31.1 User Registration
+
+- **Registration Endpoint**: `POST /api/v1/auth/register` - Complete user registration with tenant selection
+- **Registration Page**: `/register` - Full registration UI with form validation
+- **Automatic Profile Creation**: Profiles are automatically created upon successful registration
+- **Default Role**: New users are assigned the `newbie` role by default
+- **Tenant Selection**: Users must select a tenant during registration
+- **Password Requirements**: Minimum 8 characters with validation
+- **Activity Tracking**: All registrations are tracked in activity logs
+
+### 31.2 Role Assignment
+
+- **Role Assignment Endpoint**: `PUT /api/v1/users/:userId/role` - Admin-only role assignment
+- **Permission Requirements**: Only `admin` and `super_admin` roles can assign roles
+- **Super Admin Restriction**: Only Super Admins can assign the `super_admin` role
+- **2FA Enforcement**: Admin and Super Admin roles automatically require 2FA
+- **Activity Tracking**: All role assignments are tracked with audit trail
+- **Supported Roles**: All 7 roles (super_admin, admin, network_builder, team_leader, affiliate_marketer, newbie, free_user)
+
+### 31.3 Profile Management Enhancements
+
+- **Comprehensive Profile Page**: Tabbed interface with all profile fields
+- **Activity Log Viewer**: Integrated activity log display in Profile page
+- **Edit Mode**: Toggle edit mode for profile updates
+- **Form Validation**: Real-time validation for all profile fields
+- **Address Management**: Full address form with auto-formatting
+- **Payment Methods**: Display and management of payment methods
+- **Security Settings**: 2FA, notifications, timezone, locale management
 
 **Last Updated**: December 4, 2025
 

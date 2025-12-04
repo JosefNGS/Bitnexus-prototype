@@ -41,3 +41,5 @@ export function useProducts(filters?: ProductsFilters) {
   return { products, loading, error, pagination };
 }
 
+
+

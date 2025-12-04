@@ -66,3 +66,5 @@ export function handleFunctionError(error: unknown): ErrorResponse {
   return createErrorResponse(500, 'Unknown error occurred');
 }
 
+
+

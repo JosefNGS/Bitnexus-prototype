@@ -284,18 +284,75 @@ Some permissions check resource ownership:
 - **Audit Trail**: All permission checks and violations are logged
 - **Super Admin Override**: Super Admin can bypass all checks (with audit logging)
 
+## Role Assignment
+
+### Role Assignment Endpoint
+
+Admins and Super Admins can assign roles to users:
+
+```
+PUT /api/v1/users/:userId/role
+Authorization: Bearer <token>
+Body: {
+  role: 'super_admin' | 'admin' | 'network_builder' | 'team_leader' | 'affiliate_marketer' | 'newbie' | 'free_user'
+}
+```
+
+### Role Assignment Rules
+
+- **Admin/Super Admin Only**: Only users with `admin` or `super_admin` role can assign roles
+- **Super Admin Restriction**: Only Super Admins can assign the `super_admin` role
+- **2FA Enforcement**: When assigning `admin` or `super_admin` role, 2FA is automatically enabled
+- **Activity Tracking**: All role assignments are tracked in activity logs
+
+### Role Assignment Response
+
+```json
+{
+  "success": true,
+  "user": {
+    "id": "user-123",
+    "email": "user@example.com",
+    "role": "team_leader"
+  }
+}
+```
+
+### Error Responses
+
+**403 Forbidden** - User doesn't have permission to assign roles:
+```json
+{
+  "error": "Only admins can assign roles"
+}
+```
+
+**403 Forbidden** - Non-Super Admin trying to assign Super Admin role:
+```json
+{
+  "error": "Only Super Admins can assign Super Admin role"
+}
+```
+
+**400 Bad Request** - Invalid role:
+```json
+{
+  "error": "Invalid role"
+}
+```
+
 ## Related Documentation
 
 - [Multi-Tenant Architecture](./multi-tenant.md) - Tenant scoping and user roles
 - [Alliance System](./alliance-system.md) - Alliance permissions
 - [Forum System](./forum-system.md) - Forum permissions
-- [User Profiles](./user-profiles.md) - User role information
+- [User Profiles](./user-profiles.md) - User role information and profile management
 - [Affiliate Link Management](./affiliate-links.md) - Base affiliate link permissions
 
 ---
 
 **Last Updated**: December 4, 2025
-**Version**: 1.0
+**Version**: 1.1
 
 **Note**: Base affiliate link management permissions (`affiliate:manage_base_links`, `affiliate:create_base_link`, `affiliate:update_base_link`, `affiliate:delete_base_link`, `affiliate:rotate_base_link`) are granted to Super Admins (all products) and Team Leaders (products in their alliances only).
 

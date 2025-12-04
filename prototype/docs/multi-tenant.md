@@ -424,6 +424,37 @@ The following tenant API endpoints are available:
 ### Utilities
 - **tenantSettings.ts**: Utility functions for checking features, limits, integrations, and notifications
 
+## User Registration
+
+Users can register for new accounts with tenant selection:
+
+- **Registration Endpoint**: `POST /api/v1/auth/register`
+- **Tenant Selection**: Users must select a tenant during registration
+- **Automatic Profile Creation**: Profile is automatically created upon registration
+- **Default Role**: New users are assigned the `newbie` role by default
+- **Activity Tracking**: Registration is tracked in activity logs
+
+See [User Profiles](./user-profiles.md#user-registration) for detailed registration documentation.
+
+## Role Assignment
+
+Admins and Super Admins can assign roles to users:
+
+- **Role Assignment Endpoint**: `PUT /api/v1/users/:userId/role`
+- **Admin Only**: Only users with `admin` or `super_admin` role can assign roles
+- **Super Admin Restriction**: Only Super Admins can assign the `super_admin` role
+- **2FA Enforcement**: Admin and Super Admin roles automatically require 2FA
+- **Activity Tracking**: All role assignments are tracked
+
+See [Permissions System](./permissions-system.md#role-assignment) for detailed role assignment documentation.
+
+## Related Documentation
+
+- [User Profiles](./user-profiles.md) - Profile structure, management, and registration
+- [Permissions System](./permissions-system.md) - Role-based access control and role assignment
+- [Activity Tracking](./activity-tracking.md) - User activity tracking and audit trails
+- [Development Server](../server/README.md) - Multi-tenant server implementation
+
 ---
 
 **Last Updated**: December 4, 2025

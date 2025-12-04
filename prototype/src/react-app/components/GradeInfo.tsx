@@ -72,3 +72,5 @@ export default function GradeInfo({ onClose }: GradeInfoProps) {
   );
 }
 
+
+

@@ -125,11 +125,50 @@ The `address` object contains:
 - **timezone**: User's timezone (e.g., 'America/New_York', 'Europe/London')
 - **locale**: User's locale (e.g., 'en-US', 'en-GB', 'es-ES')
 
+## User Registration
+
+### Registration Flow
+
+Users can register for a new account through the registration page (`/register`):
+
+1. **Select Tenant**: Choose a tenant during registration
+2. **Enter Details**: Provide name, email, and password
+3. **Password Validation**: Password must be at least 8 characters
+4. **Automatic Profile Creation**: Profile is automatically created upon successful registration
+5. **Default Role**: New users are assigned the `newbie` role by default
+
+### Registration Endpoint
+
+```
+POST /api/v1/auth/register
+Body: {
+  email: string;
+  password: string;
+  name?: string;
+  tenantId?: string;
+}
+```
+
+Response:
+```json
+{
+  "user": {
+    "id": "user-123",
+    "email": "user@example.com",
+    "name": "User Name",
+    "role": "newbie",
+    "tenantId": "tenant-1",
+    "profile": { ... }
+  },
+  "token": "jwt-token-here"
+}
+```
+
 ## Profile Management
 
 ### Automatic Creation
 
-When a user logs in for the first time, a profile is automatically created with:
+When a user registers or logs in for the first time, a profile is automatically created with:
 - `username`: Generated from email (before @)
 - `avatar`: null
 - `bio`: null
@@ -152,8 +191,26 @@ When a user logs in for the first time, a profile is automatically created with:
 ### Profile Updates
 
 Users can update their profiles through:
-- **Profile Page** (`/profile`): Full profile editing interface
-- **API Endpoint**: `PUT /api/v1/profiles/:id`
+- **Profile Page** (`/profile`): Comprehensive tabbed interface with:
+  - **Overview Tab**: Quick profile summary and avatar
+  - **Personal Tab**: Username, bio, avatar URL editing
+  - **Contact Tab**: Email, phone number, full address form
+  - **Professional Tab**: Website, company, job title, social links
+  - **Payment Tab**: Payment methods display, wallet address
+  - **Security Tab**: 2FA, notifications, timezone, locale settings
+  - **Activity Tab**: Activity log viewer with formatted history
+- **API Endpoint**: `PUT /api/v1/profile`
+
+### Profile Page Features
+
+The Profile page provides a comprehensive interface for managing all profile information:
+
+- **Tabbed Navigation**: Easy access to different profile sections
+- **Edit Mode**: Toggle edit mode to modify profile fields
+- **Save/Cancel**: Save changes or cancel editing
+- **Real-time Validation**: Form validation with error messages
+- **Activity Log**: View complete activity history
+- **Responsive Design**: Mobile-first design following Nexus OS aesthetic
 
 ### Validation
 
@@ -193,13 +250,37 @@ Users can control visibility of profile fields:
 
 ### Get Profile
 ```
-GET /api/v1/profiles/me
+GET /api/v1/profile
+Authorization: Bearer <token>
+```
+
+Response:
+```json
+{
+  "user": {
+    "id": "user-123",
+    "email": "user@example.com",
+    "name": "User Name",
+    "role": "affiliate_marketer",
+    "tenantId": "tenant-1"
+  },
+  "profile": {
+    "id": "profile-123",
+    "username": "username",
+    "bio": "User bio",
+    // ... all profile fields
+  }
+}
 ```
 
 ### Update Profile
 ```
-PUT /api/v1/profiles/:id
+PUT /api/v1/profile
+Authorization: Bearer <token>
 Body: {
+  username?: string;
+  bio?: string;
+  avatar?: string;
   phoneNumber?: string;
   email?: string;
   address?: Address;
@@ -208,9 +289,43 @@ Body: {
   jobTitle?: string;
   socialLinks?: Record<string, string>;
   walletAddress?: string;
+  twoFactorEnabled?: boolean;
+  notificationsEnabled?: boolean;
+  emailNotifications?: boolean;
+  smsNotifications?: boolean;
   timezone?: string;
   locale?: string;
+  paymentMethods?: PaymentMethod[];
   // ... other fields
+}
+```
+
+### Get Activity Log
+```
+GET /api/v1/profile/activity?limit=100&offset=0
+Authorization: Bearer <token>
+```
+
+Response:
+```json
+{
+  "activities": [
+    {
+      "id": "activity-123",
+      "userId": "user-123",
+      "tenantId": "tenant-1",
+      "action": "profile_updated",
+      "details": {
+        "fields": ["username", "bio"]
+      },
+      "timestamp": "2025-12-04T10:30:00Z",
+      "ipAddress": "192.168.1.1",
+      "userAgent": "Mozilla/5.0..."
+    }
+  ],
+  "total": 150,
+  "limit": 100,
+  "offset": 0
 }
 ```
 
@@ -233,12 +348,36 @@ DELETE /api/v1/profiles/:id/payment-methods/:methodId
 
 ## Activity Tracking
 
-All profile updates are tracked in the activity log:
+All profile updates and user actions are tracked in the activity log:
+
+### Tracked Profile Actions
 - Profile view
-- Profile update
+- Profile update (with field-level tracking)
 - Payment method addition/removal
 - Address update
 - Contact information update
+- Security settings changes (2FA, notifications)
+- Registration
+- Login/logout
+
+### Activity Log Features
+
+The Profile page includes an Activity tab that displays:
+- **Formatted Actions**: Human-readable action descriptions
+- **Timestamps**: Formatted date/time for each activity
+- **Action Details**: JSON details of what changed
+- **Chronological Order**: Most recent activities first
+- **Pagination**: Load more activities as needed
+
+### Activity Log Service
+
+The frontend uses `profileService.getActivityLog()` to fetch activities:
+
+```typescript
+import { profileService } from '@/react-app/services/profile';
+
+const { activities, total } = await profileService.getActivityLog(50, 0);
+```
 
 ## Best Practices
 
@@ -258,6 +397,43 @@ All profile updates are tracked in the activity log:
 
 ---
 
+## Frontend Implementation
+
+### Profile Service
+
+The `profileService` provides methods for profile management:
+
+```typescript
+import { profileService } from '@/react-app/services/profile';
+
+// Get current profile
+const { user, profile } = await profileService.getProfile();
+
+// Update profile
+const updated = await profileService.updateProfile({
+  username: 'newusername',
+  bio: 'Updated bio',
+  // ... other fields
+});
+
+// Get activity log
+const { activities, total } = await profileService.getActivityLog(50, 0);
+```
+
+### Profile Page Component
+
+The Profile page (`/profile`) is located at:
+- `prototype/src/react-app/pages/Profile.tsx`
+
+Key features:
+- Tabbed interface for different profile sections
+- Edit mode with save/cancel functionality
+- Real-time form validation
+- Activity log viewer
+- Responsive mobile-first design
+
+---
+
 **Last Updated**: December 4, 2025  
-**Version**: 1.0
+**Version**: 1.1
 

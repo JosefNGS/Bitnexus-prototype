@@ -31,6 +31,7 @@ The **first deployment** of this prototype serves as a **comprehensive education
 - **[Folder Structure](./folder-structure.md)** - Detailed project structure and organization
 - **[Component Guide](./component-guide.md)** - Component patterns, structure, and best practices
 - **[Component Library Summary](./component-library-summary.md)** - Quick reference for all reusable components
+- **[Documentation Updates](./DOCUMENTATION_UPDATES.md)** - Recent documentation changes and updates
 
 ### Development
 
@@ -46,6 +47,7 @@ The **first deployment** of this prototype serves as a **comprehensive education
 - **[Deployment Guide](./deployment-guide.md)** - Netlify deployment and production setup
 - **[Development Server](./development-server.md)** - Self-hosting server with mock APIs for testing
 - **[n8n Integrations](./n8n-integrations.md)** - n8n workflow automation integration guide
+- **[n8n Workflow Setup](./n8n-workflow-setup.md)** - Detailed n8n workflow configuration and setup instructions
 - **[Build Plan](./build-plan.md)** - Comprehensive production build plan with all phases and requirements
 
 ### Educational & Onboarding
@@ -60,6 +62,7 @@ The **first deployment** of this prototype serves as a **comprehensive education
 - **[Alliance System](./alliance-system.md)** - Product-focused groups with team leaders, member management, forums, and metrics
 - **[Forum System](./forum-system.md)** - Fully functional forum with threads, replies, tags, search, and alliance integration
 - **[Permissions System](./permissions-system.md)** - Role-based access control with granular permissions for all features
+- **[Activity Tracking](./activity-tracking.md)** - Comprehensive activity tracking system with user activity logs and audit trails
 - **[Product Scraping & Grading](./product-scraping.md)** - Automated product information scraping and grading system
 - **[Potential Repositories](./potential-repos.md)** - GitHub repositories and libraries for forum, chat, and alliance features
 
@@ -68,7 +71,9 @@ The **first deployment** of this prototype serves as a **comprehensive education
 - **[Affiliate Link Management & Tracking](./affiliate-links.md)** - **CRITICAL**: Complete affiliate link generation, tracking, and analytics system with base affiliate link management and automatic rotation
 - **[Alliance System](./alliance-system.md)** - Product-focused groups with team leaders, member management, forums, and metrics
 - **[Forum System](./forum-system.md)** - Fully functional forum with threads, replies, tags, search, and alliance integration
-- **[User Profiles](./user-profiles.md)** - Comprehensive user profiles with contact info, addresses, payment methods, and preferences
+- **[User Profiles](./user-profiles.md)** - Comprehensive user profiles with contact info, addresses, payment methods, preferences, and activity log viewer
+- **[User Registration](./user-profiles.md#user-registration)** - User registration system with tenant selection and automatic profile creation
+- **[Role Assignment](./permissions-system.md#role-assignment)** - Admin role assignment system for managing user roles
 
 ## Quick Start
 
@@ -165,7 +170,7 @@ This is a **production-ready prototype** application. All features connect to re
 ---
 
 **Last Updated**: December 4, 2025  
-**Version**: 1.2
+**Version**: 1.3
 
 ## Documentation Index Maintenance
 

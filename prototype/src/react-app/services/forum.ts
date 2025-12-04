@@ -4,7 +4,7 @@ import { apiClient } from './api';
 import { API_ENDPOINTS } from '@/react-app/constants';
 import type { Forum, ForumThread, ForumPost, ForumTag } from '@/react-app/types';
 
-export interface ForumFilters {
+export interface ForumFilters extends Record<string, unknown> {
   allianceId?: string; // Filter by alliance
   forumId?: string; // Filter by forum
   tag?: string; // Filter by tag
@@ -15,7 +15,7 @@ export interface ForumFilters {
   perPage?: number;
 }
 
-export interface ForumSearchParams {
+export interface ForumSearchParams extends Record<string, unknown> {
   query: string;
   allianceId?: string;
   forumId?: string;

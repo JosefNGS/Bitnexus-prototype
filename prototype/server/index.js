@@ -228,6 +228,8 @@ const mockData = {
     },
   ],
   affiliateLinks: [],
+  clickEvents: [], // Track all click events
+  conversionEvents: [], // Track all conversion events
   forums: [
     {
       id: 'forum-1',
@@ -1226,6 +1228,183 @@ app.post(`${API_PREFIX}/affiliate/links`, authenticateToken, (req, res) => {
   res.status(201).json(newLink);
 });
 
+// Bulk create affiliate links
+app.post(`${API_PREFIX}/affiliate/links/bulk`, authenticateToken, (req, res) => {
+  const { requests } = req.body;
+  
+  if (!Array.isArray(requests) || requests.length === 0) {
+    return res.status(400).json({ error: 'Requests array is required and must not be empty' });
+  }
+  
+  if (requests.length > 50) {
+    return res.status(400).json({ error: 'Maximum 50 links can be created in bulk' });
+  }
+  
+  const createdLinks = [];
+  const errors = [];
+  
+  for (let i = 0; i < requests.length; i++) {
+    const { productId, customParams, tags, notes } = requests[i];
+    
+    try {
+      // Validate request
+      if (!productId) {
+        errors.push({ index: i, error: 'Product ID is required' });
+        continue;
+      }
+      
+      const product = mockData.products.find(p => p.id === productId);
+      if (!product) {
+        errors.push({ index: i, error: 'Product not found' });
+        continue;
+      }
+      
+      // Validate UTM parameters
+      if (customParams) {
+        const utmFields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+        for (const field of utmFields) {
+          if (customParams[field] && customParams[field].length > 100) {
+            errors.push({ index: i, error: `${field} must be 100 characters or less` });
+            continue;
+          }
+        }
+      }
+      
+      // Validate notes
+      if (notes && notes.length > 500) {
+        errors.push({ index: i, error: 'Notes must be 500 characters or less' });
+        continue;
+      }
+      
+      // Validate tags
+      if (tags) {
+        if (!Array.isArray(tags)) {
+          errors.push({ index: i, error: 'Tags must be an array' });
+          continue;
+        }
+        if (tags.length > 10) {
+          errors.push({ index: i, error: 'Maximum 10 tags allowed' });
+          continue;
+        }
+        for (const tag of tags) {
+          if (typeof tag !== 'string' || tag.length > 30) {
+            errors.push({ index: i, error: 'Each tag must be a string of 30 characters or less' });
+            continue;
+          }
+          if (!/^[a-zA-Z0-9_-]+$/.test(tag)) {
+            errors.push({ index: i, error: 'Tags can only contain letters, numbers, underscores, and hyphens' });
+            continue;
+          }
+        }
+      }
+      
+      // Find active base link for product
+      let baseLink = findActiveBaseLink(productId);
+      
+      // Check if base link needs rotation
+      if (baseLink && checkBaseLinkRotation(baseLink)) {
+        baseLink.status = 'depleted';
+        baseLink.updatedAt = new Date().toISOString();
+        
+        const nextBaseLink = findActiveBaseLink(productId);
+        if (!nextBaseLink && product.supportsRotation) {
+          const newInviteCode = generateInviteCode();
+          const newBaseLink = {
+            id: `base-link-${Date.now()}-${i}`,
+            productId,
+            url: `${product.baseUrl}?inviteCode=${newInviteCode}`,
+            inviteCode: newInviteCode,
+            baseUrl: product.baseUrl,
+            rotationEnabled: true,
+            maxUses: product.defaultMaxUses || 100,
+            currentUses: 0,
+            rotationThreshold: 80,
+            status: 'active',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          mockData.baseAffiliateLinks.push(newBaseLink);
+          baseLink = newBaseLink;
+        } else if (nextBaseLink) {
+          baseLink = nextBaseLink;
+        } else {
+          errors.push({ index: i, error: 'No active base affiliate links available for this product' });
+          continue;
+        }
+      }
+      
+      // Build user link URL from base link
+      let userLinkUrl;
+      if (baseLink) {
+        userLinkUrl = baseLink.url;
+        if (customParams) {
+          const urlObj = new URL(userLinkUrl);
+          if (customParams.utm_source) urlObj.searchParams.set('utm_source', customParams.utm_source);
+          if (customParams.utm_medium) urlObj.searchParams.set('utm_medium', customParams.utm_medium);
+          if (customParams.utm_campaign) urlObj.searchParams.set('utm_campaign', customParams.utm_campaign);
+          if (customParams.utm_term) urlObj.searchParams.set('utm_term', customParams.utm_term);
+          if (customParams.utm_content) urlObj.searchParams.set('utm_content', customParams.utm_content);
+          userLinkUrl = urlObj.toString();
+        }
+      } else {
+        userLinkUrl = `https://bitnexus.com/ref/${Date.now()}-${i}`;
+      }
+      
+      const newLink = {
+        id: `link-${Date.now()}-${i}`,
+        userId: req.user.userId,
+        tenantId: req.tenantId,
+        productId,
+        productName: product.name,
+        baseLinkId: baseLink?.id,
+        url: userLinkUrl,
+        shortUrl: `bitnexus.com/r/${Date.now().toString(36)}-${i}`,
+        status: 'active',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        customParams: customParams || {},
+        stats: {
+          clicks: 0,
+          conversions: 0,
+          commission: 0,
+          conversionRate: 0,
+          epc: 0,
+        },
+        inviteCode: baseLink?.inviteCode,
+        baseUrl: baseLink?.baseUrl || product.baseUrl,
+        rotationEnabled: baseLink?.rotationEnabled || false,
+        maxUses: baseLink?.maxUses,
+        currentUses: 0,
+        rotationThreshold: baseLink?.rotationThreshold,
+        autoRotate: true,
+        notes: notes || null,
+        tags: tags || [],
+      };
+      
+      mockData.affiliateLinks.push(newLink);
+      createdLinks.push(newLink);
+      
+      // Track activity
+      trackActivity('affiliate_link_created', req.user.userId, req.tenantId, {
+        linkId: newLink.id,
+        productId,
+        productName: product.name,
+        baseLinkId: baseLink?.id,
+        bulk: true,
+      });
+    } catch (err) {
+      errors.push({ index: i, error: err.message || 'Failed to create link' });
+    }
+  }
+  
+  res.status(201).json({
+    links: createdLinks,
+    errors: errors.length > 0 ? errors : undefined,
+    success: createdLinks.length,
+    failed: errors.length,
+  });
+});
+
 app.get(`${API_PREFIX}/affiliate/links/:id`, authenticateToken, (req, res) => {
   const link = mockData.affiliateLinks.find(
     l => l.id === req.params.id && l.userId === req.user.userId
@@ -1243,13 +1422,389 @@ app.get(`${API_PREFIX}/affiliate/links/:id/stats`, authenticateToken, (req, res)
   if (!link) {
     return res.status(404).json({ error: 'Link not found' });
   }
-  res.json(link.stats);
+  
+  // Get historical data
+  const clickEvents = (mockData.clickEvents || []).filter(e => e.linkId === link.id);
+  const conversionEvents = (mockData.conversionEvents || []).filter(e => e.linkId === link.id);
+  
+  // Calculate clicks by day (last 30 days)
+  const clicksByDay = [];
+  const conversionsByDay = [];
+  const now = new Date();
+  for (let i = 29; i >= 0; i--) {
+    const date = new Date(now);
+    date.setDate(date.getDate() - i);
+    const dateStr = date.toISOString().split('T')[0];
+    
+    const dayClicks = clickEvents.filter(e => e.timestamp.startsWith(dateStr)).length;
+    const dayConversions = conversionEvents.filter(e => e.timestamp.startsWith(dateStr)).length;
+    
+    clicksByDay.push({ date: dateStr, clicks: dayClicks });
+    conversionsByDay.push({ date: dateStr, conversions: dayConversions });
+  }
+  
+  // Top sources
+  const sourceMap = {};
+  clickEvents.forEach(e => {
+    const source = e.utm_source || 'direct';
+    sourceMap[source] = (sourceMap[source] || 0) + 1;
+  });
+  const topSources = Object.entries(sourceMap)
+    .map(([source, clicks]) => ({ source, clicks }))
+    .sort((a, b) => b.clicks - a.clicks)
+    .slice(0, 10);
+  
+  // Geographic data
+  const countryMap = {};
+  clickEvents.forEach(e => {
+    if (e.country) {
+      countryMap[e.country] = (countryMap[e.country] || 0) + 1;
+    }
+  });
+  const geographicData = Object.entries(countryMap)
+    .map(([country, clicks]) => ({ country, clicks }))
+    .sort((a, b) => b.clicks - a.clicks)
+    .slice(0, 10);
+  
+  res.json({
+    ...link.stats,
+    clicksByDay,
+    conversionsByDay,
+    topSources,
+    geographicData,
+  });
+});
+
+// Track click (public endpoint - no auth required for tracking)
+app.post(`${API_PREFIX}/affiliate/links/:id/click`, (req, res) => {
+  const link = mockData.affiliateLinks.find(l => l.id === req.params.id);
+  if (!link || link.status !== 'active') {
+    return res.status(404).json({ error: 'Link not found or inactive' });
+  }
+  
+  // Extract tracking data
+  const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+  const userAgent = req.get('user-agent') || '';
+  const referrer = req.get('referer') || req.body.referrer || '';
+  const utm_source = req.query.utm_source || req.body.utm_source || link.customParams?.utm_source;
+  
+  // Detect device
+  let device = 'desktop';
+  if (userAgent) {
+    const ua = userAgent.toLowerCase();
+    if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) {
+      device = 'tablet';
+    } else if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle|Silk-Accelerated|(hpw|web)OS|Opera M(obi|ini)/.test(ua)) {
+      device = 'mobile';
+    }
+  }
+  
+  // Create click event
+  const clickEvent = {
+    id: `click-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    linkId: link.id,
+    timestamp: new Date().toISOString(),
+    ipAddress: ipAddress?.split(',')[0]?.trim(), // Get first IP if multiple
+    userAgent,
+    referrer,
+    country: req.body.country || null, // Can be set by client-side geolocation
+    device,
+    converted: false,
+  };
+  
+  // Initialize clickEvents array if it doesn't exist
+  if (!mockData.clickEvents) {
+    mockData.clickEvents = [];
+  }
+  mockData.clickEvents.push(clickEvent);
+  
+  // Update link stats
+  link.stats.clicks = (link.stats.clicks || 0) + 1;
+  link.stats.lastClickAt = clickEvent.timestamp;
+  link.stats.conversionRate = link.stats.clicks > 0 
+    ? (link.stats.conversions / link.stats.clicks) * 100 
+    : 0;
+  link.stats.epc = link.stats.clicks > 0 
+    ? link.stats.commission / link.stats.clicks 
+    : 0;
+  link.updatedAt = new Date().toISOString();
+  
+  // Increment base link usage if exists
+  if (link.baseLinkId) {
+    const baseLink = mockData.baseAffiliateLinks.find(bl => bl.id === link.baseLinkId);
+    if (baseLink) {
+      baseLink.currentUses = (baseLink.currentUses || 0) + 1;
+      baseLink.updatedAt = new Date().toISOString();
+    }
+  }
+  
+  // Track activity
+  if (req.user?.userId) {
+    trackActivity('affiliate_link_clicked', req.user.userId, link.tenantId, {
+      linkId: link.id,
+      productId: link.productId,
+    });
+  }
+  
+  // Redirect to actual affiliate URL
+  res.redirect(302, link.url);
+});
+
+// Track conversion (authenticated - usually called by webhook or API)
+app.post(`${API_PREFIX}/affiliate/links/:id/conversion`, authenticateToken, (req, res) => {
+  const link = mockData.affiliateLinks.find(
+    l => l.id === req.params.id && l.userId === req.user.userId
+  );
+  if (!link) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+  
+  const { amount, orderId, metadata } = req.body;
+  
+  // Get product to calculate commission
+  const product = mockData.products.find(p => p.id === link.productId);
+  const commissionRate = product?.commission_rate || 0;
+  const commission = amount ? (amount * commissionRate) / 100 : 0;
+  
+  // Create conversion event
+  const conversionEvent = {
+    id: `conversion-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    linkId: link.id,
+    timestamp: new Date().toISOString(),
+    amount: amount || 0,
+    commission,
+    orderId: orderId || null,
+    metadata: metadata || {},
+  };
+  
+  // Initialize conversionEvents array if it doesn't exist
+  if (!mockData.conversionEvents) {
+    mockData.conversionEvents = [];
+  }
+  mockData.conversionEvents.push(conversionEvent);
+  
+  // Update link stats
+  link.stats.conversions = (link.stats.conversions || 0) + 1;
+  link.stats.commission = (link.stats.commission || 0) + commission;
+  link.stats.lastConversionAt = conversionEvent.timestamp;
+  link.stats.conversionRate = link.stats.clicks > 0 
+    ? (link.stats.conversions / link.stats.clicks) * 100 
+    : 0;
+  link.stats.epc = link.stats.clicks > 0 
+    ? link.stats.commission / link.stats.clicks 
+    : 0;
+  link.updatedAt = new Date().toISOString();
+  
+  // Mark corresponding click as converted (find most recent click)
+  if (mockData.clickEvents) {
+    const recentClick = mockData.clickEvents
+      .filter(e => e.linkId === link.id && !e.converted)
+      .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+    if (recentClick) {
+      recentClick.converted = true;
+      recentClick.conversionId = conversionEvent.id;
+    }
+  }
+  
+  // Track activity
+  trackActivity('affiliate_conversion', req.user.userId, link.tenantId, {
+    linkId: link.id,
+    productId: link.productId,
+    amount,
+    commission,
+    orderId,
+  });
+  
+  res.json({
+    success: true,
+    conversion: conversionEvent,
+    updatedStats: link.stats,
+  });
+});
+
+// Export analytics data (CSV/JSON)
+app.get(`${API_PREFIX}/affiliate/links/:id/export`, authenticateToken, (req, res) => {
+  const link = mockData.affiliateLinks.find(
+    l => l.id === req.params.id && l.userId === req.user.userId
+  );
+  if (!link) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+  
+  const format = req.query.format || 'json'; // 'json' or 'csv'
+  const startDate = req.query.startDate;
+  const endDate = req.query.endDate;
+  
+  // Get click events
+  let clickEvents = (mockData.clickEvents || []).filter(e => e.linkId === link.id);
+  let conversionEvents = (mockData.conversionEvents || []).filter(e => e.linkId === link.id);
+  
+  // Filter by date range if provided
+  if (startDate) {
+    clickEvents = clickEvents.filter(e => e.timestamp >= startDate);
+    conversionEvents = conversionEvents.filter(e => e.timestamp >= startDate);
+  }
+  if (endDate) {
+    clickEvents = clickEvents.filter(e => e.timestamp <= endDate);
+    conversionEvents = conversionEvents.filter(e => e.timestamp <= endDate);
+  }
+  
+  if (format === 'csv') {
+    // Generate CSV
+    let csv = 'Type,Timestamp,IP Address,User Agent,Referrer,Country,Device,Amount,Commission,Order ID\n';
+    
+    // Add clicks
+    clickEvents.forEach(e => {
+      csv += `Click,${e.timestamp},${e.ipAddress || ''},${(e.userAgent || '').replace(/,/g, ';')},${e.referrer || ''},${e.country || ''},${e.device || ''},,,\n`;
+    });
+    
+    // Add conversions
+    conversionEvents.forEach(e => {
+      csv += `Conversion,${e.timestamp},,,,${e.amount || ''},${e.commission || ''},${e.orderId || ''}\n`;
+    });
+    
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="affiliate-link-${link.id}-${new Date().toISOString().split('T')[0]}.csv"`);
+    res.send(csv);
+  } else {
+    // Return JSON
+    res.json({
+      link: {
+        id: link.id,
+        url: link.url,
+        productName: link.productName,
+      },
+      stats: link.stats,
+      clicks: clickEvents,
+      conversions: conversionEvents,
+      exportedAt: new Date().toISOString(),
+    });
+  }
 });
 
 app.get(`${API_PREFIX}/affiliate/links/:id/qrcode`, authenticateToken, (req, res) => {
-  // Mock QR code - in production, generate actual QR code
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent('https://bitnexus.com/ref/' + req.params.id)}`;
-  res.json({ qrCodeUrl });
+  const link = mockData.affiliateLinks.find(
+    l => l.id === req.params.id && l.userId === req.user.userId
+  );
+  if (!link) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+  
+  // Get customization options
+  const size = req.query.size || '300x300'; // Default 300x300
+  const format = req.query.format || 'png'; // png, svg, pdf
+  const color = req.query.color || '000000'; // Foreground color (hex without #)
+  const bgcolor = req.query.bgcolor || 'FFFFFF'; // Background color (hex without #)
+  const margin = req.query.margin || '1'; // Margin size
+  const ecc = req.query.ecc || 'M'; // Error correction level: L, M, Q, H
+  
+  // Build QR code URL with customization
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}&data=${encodeURIComponent(link.url)}&format=${format}&color=${color}&bgcolor=${bgcolor}&margin=${margin}&ecc=${ecc}`;
+  
+  // Track QR code generation
+  trackActivity('qr_code_generated', req.user.userId, link.tenantId, {
+    linkId: link.id,
+    productId: link.productId,
+    size,
+    format,
+  });
+  
+  res.json({ 
+    qrCodeUrl,
+    linkUrl: link.url,
+    customization: {
+      size,
+      format,
+      color,
+      bgcolor,
+      margin,
+      ecc,
+    },
+  });
+});
+
+// Download QR code (returns image directly)
+app.get(`${API_PREFIX}/affiliate/links/:id/qrcode/download`, authenticateToken, (req, res) => {
+  const link = mockData.affiliateLinks.find(
+    l => l.id === req.params.id && l.userId === req.user.userId
+  );
+  if (!link) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+  
+  const size = req.query.size || '500x500'; // Larger for download
+  const format = req.query.format || 'png';
+  const color = req.query.color || '000000';
+  const bgcolor = req.query.bgcolor || 'FFFFFF';
+  const margin = req.query.margin || '2';
+  const ecc = req.query.ecc || 'H'; // Higher error correction for downloads
+  
+  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${size}&data=${encodeURIComponent(link.url)}&format=${format}&color=${color}&bgcolor=${bgcolor}&margin=${margin}&ecc=${ecc}`;
+  
+  // Redirect to QR code URL for download (client will handle the download)
+  // In production, you might want to proxy the image through your server
+  res.redirect(302, qrCodeUrl);
+});
+
+// Track QR code scan (public endpoint - called when QR code is scanned)
+app.post(`${API_PREFIX}/affiliate/links/:id/qrcode/scan`, (req, res) => {
+  const link = mockData.affiliateLinks.find(l => l.id === req.params.id);
+  if (!link || link.status !== 'active') {
+    return res.status(404).json({ error: 'Link not found or inactive' });
+  }
+  
+  // Track QR code scan as a click event
+  const ipAddress = req.ip || req.headers['x-forwarded-for'] || req.connection.remoteAddress;
+  const userAgent = req.get('user-agent') || '';
+  
+  const clickEvent = {
+    id: `click-qr-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    linkId: link.id,
+    timestamp: new Date().toISOString(),
+    ipAddress: ipAddress?.split(',')[0]?.trim(),
+    userAgent,
+    referrer: 'qr_code',
+    country: req.body.country || null,
+    device: req.body.device || 'mobile', // QR codes typically scanned on mobile
+    converted: false,
+    source: 'qr_code', // Mark as QR code scan
+  };
+  
+  if (!mockData.clickEvents) {
+    mockData.clickEvents = [];
+  }
+  mockData.clickEvents.push(clickEvent);
+  
+  // Update link stats
+  link.stats.clicks = (link.stats.clicks || 0) + 1;
+  link.stats.lastClickAt = clickEvent.timestamp;
+  link.stats.conversionRate = link.stats.clicks > 0 
+    ? (link.stats.conversions / link.stats.clicks) * 100 
+    : 0;
+  link.stats.epc = link.stats.clicks > 0 
+    ? link.stats.commission / link.stats.clicks 
+    : 0;
+  link.updatedAt = new Date().toISOString();
+  
+  // Increment base link usage if exists
+  if (link.baseLinkId) {
+    const baseLink = mockData.baseAffiliateLinks.find(bl => bl.id === link.baseLinkId);
+    if (baseLink) {
+      baseLink.currentUses = (baseLink.currentUses || 0) + 1;
+      baseLink.updatedAt = new Date().toISOString();
+    }
+  }
+  
+  // Track QR code scan activity
+  if (link.userId) {
+    trackActivity('qr_code_scanned', link.userId, link.tenantId, {
+      linkId: link.id,
+      productId: link.productId,
+    });
+  }
+  
+  // Redirect to affiliate URL
+  res.redirect(302, link.url);
 });
 
 app.post(`${API_PREFIX}/affiliate/links/:id/pause`, authenticateToken, (req, res) => {
@@ -1304,6 +1859,31 @@ app.post(`${API_PREFIX}/affiliate/links/:id/archive`, authenticateToken, (req, r
   } else {
     res.status(404).json({ error: 'Link not found' });
   }
+});
+
+// Delete affiliate link
+app.delete(`${API_PREFIX}/affiliate/links/:id`, authenticateToken, (req, res) => {
+  const index = mockData.affiliateLinks.findIndex(
+    l => l.id === req.params.id && l.userId === req.user.userId && l.tenantId === req.tenantId
+  );
+  
+  if (index === -1) {
+    return res.status(404).json({ error: 'Link not found' });
+  }
+  
+  const link = mockData.affiliateLinks[index];
+  
+  // Track activity before deletion
+  trackActivity('affiliate_link_deleted', req.user.userId, req.tenantId, {
+    linkId: req.params.id,
+    productId: link.productId,
+    productName: link.productName,
+  });
+  
+  // Remove link
+  mockData.affiliateLinks.splice(index, 1);
+  
+  res.status(204).send();
 });
 
 // ==================== BASE AFFILIATE LINKS (Super Admin/Team Leader) ====================

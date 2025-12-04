@@ -1,4 +1,8 @@
-import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
+import type { HandlerEvent, HandlerContext } from '@netlify/functions';
+import { withSecurity, SecurityContext, validateMethod, validateBody } from './middleware/security';
+import { callN8nWebhook, getN8nWebhookUrl } from './utils/n8n';
+import { createSuccessResponse, handleFunctionError } from './utils/errors';
+import { trackActivity } from './utils/activity';
 
 /**
  * Netlify Function to trigger event creation and management via n8n workflow
@@ -11,101 +15,90 @@ import type { Handler, HandlerEvent, HandlerContext } from '@netlify/functions';
  *   "eventType": "webinar" | "meeting" | "training",
  *   "title": "Product Training Session",
  *   "scheduledAt": "2025-01-15T14:00:00Z",
- *   "recipients": ["email1@example.com"]
+ *   "recipients": ["email1@example.com"],
+ *   "description": "Learn about our new product",
+ *   "duration": 60
  * }
  */
-export const handler: Handler = async (
+async function triggerEventHandler(
   event: HandlerEvent,
-  context: HandlerContext
-) => {
-  if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: 'Method not allowed' }),
-    };
+  context: HandlerContext,
+  security: SecurityContext
+) {
+  // Validate HTTP method
+  const methodCheck = validateMethod(event, ['POST']);
+  if (!methodCheck.valid) {
+    return methodCheck.error!;
   }
 
   try {
-    const authHeader = event.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return {
-        statusCode: 401,
-        body: JSON.stringify({ error: 'Unauthorized' }),
-      };
-    }
-
-    const token = authHeader.replace('Bearer ', '');
+    // Parse and validate request body
     const body = JSON.parse(event.body || '{}');
-    const { eventType, title, scheduledAt, recipients, description, duration } = body;
-
-    if (!eventType || !title || !scheduledAt) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ 
-          error: 'Missing required fields: eventType, title, scheduledAt' 
-        }),
-      };
+    const bodyCheck = validateBody(body, ['eventType', 'title', 'scheduledAt']);
+    if (!bodyCheck.valid) {
+      return bodyCheck.error!;
     }
 
-    const n8nWebhookUrl = process.env.N8N_EVENT_WEBHOOK_URL;
-    if (!n8nWebhookUrl) {
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: 'n8n webhook URL not configured' }),
-      };
-    }
+    const { eventType, title, scheduledAt, recipients, description, duration = 60 } = body;
 
-    const n8nResponse = await fetch(n8nWebhookUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${process.env.N8N_API_KEY || ''}`,
+    // Get n8n webhook URL
+    const n8nWebhookUrl = getN8nWebhookUrl('N8N_EVENT_WEBHOOK_URL');
+
+    // Call n8n webhook with user context
+    const workflowResult = await callN8nWebhook(
+      {
+        url: n8nWebhookUrl,
+        timeout: 30000,
+        verifySignature: process.env.N8N_WEBHOOK_SECRET ? true : false,
       },
-      body: JSON.stringify({
+      {
         eventType,
         title,
         scheduledAt,
         recipients: recipients || [],
         description,
-        duration: duration || 60,
-      }),
-    });
-
-    if (!n8nResponse.ok) {
-      const errorText = await n8nResponse.text();
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ 
-          error: 'n8n workflow failed',
-          details: errorText 
-        }),
-      };
-    }
-
-    const workflowResult = await n8nResponse.json();
-
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
+        duration,
       },
-      body: JSON.stringify({
-        success: true,
-        eventId: workflowResult.eventId,
-        joinUrl: workflowResult.joinUrl,
-        calendarUrl: workflowResult.calendarUrl,
-        invitedCount: workflowResult.invitedCount,
-      }),
-    };
+      security.user
+    );
+
+    // Track activity
+    await trackActivity(
+      'trigger-event',
+      security.user,
+      'event_created',
+      {
+        eventType,
+        title,
+        scheduledAt,
+        eventId: (workflowResult as { eventId?: string }).eventId,
+        invitedCount: (workflowResult as { invitedCount?: number }).invitedCount,
+      },
+      true
+    );
+
+    // Return success response
+    return createSuccessResponse({
+      eventId: (workflowResult as { eventId?: string }).eventId,
+      joinUrl: (workflowResult as { joinUrl?: string }).joinUrl,
+      calendarUrl: (workflowResult as { calendarUrl?: string }).calendarUrl,
+      invitedCount: (workflowResult as { invitedCount?: number }).invitedCount,
+    });
   } catch (error) {
-    console.error('Error triggering event:', error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ 
-        error: 'Internal server error',
-        message: error instanceof Error ? error.message : 'Unknown error'
-      }),
-    };
+    // Track failed activity
+    await trackActivity(
+      'trigger-event',
+      security.user,
+      'event_creation_failed',
+      { error: error instanceof Error ? error.message : 'Unknown error' },
+      false,
+      error instanceof Error ? error.message : 'Unknown error'
+    );
+
+    return handleFunctionError(error);
   }
-};
+}
+
+// Export handler with security middleware
+export const handler = withSecurity(triggerEventHandler, 'trigger-event');
 

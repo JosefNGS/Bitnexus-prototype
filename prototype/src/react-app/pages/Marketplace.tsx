@@ -4,14 +4,13 @@ import { Star, Users, TrendingUp, Upload, HelpCircle, Info, Link as LinkIcon, Lo
 
 import GradeInfo from "../components/GradeInfo";
 import SystemHelpModal from "../components/SystemHelpModal";
+import LinkCustomizationModal from "../components/LinkCustomizationModal";
 import { useProducts } from "@/react-app/hooks/useProducts";
 import { productsService } from "@/react-app/services/products";
-import { affiliateService } from "@/react-app/services/affiliate";
 import { LoadingSpinner } from "@/react-app/components/LoadingSpinner";
 import { SkeletonCard } from "@/react-app/components/SkeletonLoader";
 import { getGradeColor, getGradeTextColor, sortProductsByGrade } from "../utils/gradeUtils";
 import { formatCurrency, formatPercentage } from "@/react-app/utils";
-import { SUCCESS_MESSAGES } from "@/react-app/constants";
 import type { Product } from "@/react-app/types";
 
 export default function MarketplacePage() {
@@ -20,7 +19,8 @@ export default function MarketplacePage() {
   const [activeTab, setActiveTab] = useState<string>("all");
   const [showGradeInfo, setShowGradeInfo] = useState(false);
   const [showHelpModal, setShowHelpModal] = useState(false);
-  const [generatingLink, setGeneratingLink] = useState<string | null>(null);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [showLinkModal, setShowLinkModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
   // Filter products
@@ -34,20 +34,14 @@ export default function MarketplacePage() {
 
   const sortedProducts = sortProductsByGrade(filteredProducts);
 
-  const handleGenerateLink = async (productId: string) => {
-    try {
-      setGeneratingLink(productId);
-      const link = await affiliateService.generateLink(productId);
-      // TODO: Show success toast
-      console.log(SUCCESS_MESSAGES.LINK_CREATED);
-      // Navigate to affiliate manager to see the new link
-      navigate('/affiliate');
-    } catch (error) {
-      console.error('Failed to generate link:', error);
-      // TODO: Show error toast
-    } finally {
-      setGeneratingLink(null);
-    }
+  const handleGenerateLink = (product: Product) => {
+    setSelectedProduct(product);
+    setShowLinkModal(true);
+  };
+
+  const handleLinkCreated = (linkId: string) => {
+    // Optionally navigate to affiliate manager
+    // navigate('/affiliate');
   };
 
 
@@ -254,10 +248,11 @@ export default function MarketplacePage() {
 
 
 
-              <button className="w-full bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-semibold py-3 rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg">
-
+              <button 
+                onClick={() => handleGenerateLink(product)}
+                className="w-full bg-gradient-to-r from-purple-600 to-purple-500 hover:from-purple-500 hover:to-purple-600 text-white font-semibold py-3 rounded-xl transition-all transform hover:scale-[1.02] active:scale-[0.98] shadow-lg"
+              >
                 Get Link
-
               </button>
 
             </div>
@@ -316,6 +311,20 @@ export default function MarketplacePage() {
         onClose={() => setShowHelpModal(false)}
 
       />
+
+      {/* Link Customization Modal */}
+
+      {selectedProduct && (
+        <LinkCustomizationModal
+          isOpen={showLinkModal}
+          onClose={() => {
+            setShowLinkModal(false);
+            setSelectedProduct(null);
+          }}
+          product={selectedProduct}
+          onLinkCreated={handleLinkCreated}
+        />
+      )}
 
     </div>
 

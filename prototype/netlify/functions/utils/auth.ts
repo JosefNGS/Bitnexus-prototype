@@ -1,6 +1,6 @@
 // Authentication utilities for Netlify Functions
 
-import jwt from 'jsonwebtoken';
+import * as jwt from 'jsonwebtoken';
 
 export interface TokenPayload {
   userId: string;
@@ -24,13 +24,15 @@ export function verifyToken(token: string): TokenPayload {
     const decoded = jwt.verify(token, secret) as TokenPayload;
     return decoded;
   } catch (error) {
-    if (error instanceof jwt.TokenExpiredError) {
-      throw new Error('Token expired');
+    if (error && typeof error === 'object' && 'name' in error) {
+      if (error.name === 'TokenExpiredError') {
+        throw new Error('Token expired');
+      }
+      if (error.name === 'JsonWebTokenError') {
+        throw new Error('Invalid token');
+      }
     }
-    if (error instanceof jwt.JsonWebTokenError) {
-      throw new Error('Invalid token');
-    }
-    throw error;
+    throw error instanceof Error ? error : new Error('Token verification failed');
   }
 }
 

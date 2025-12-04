@@ -1,34 +1,37 @@
 // n8n integration utilities for Netlify Functions
 
 import { TokenPayload } from './auth';
+import { getN8nApiKeyWithFallback, maskApiKey } from './apiKeys';
+import { verifyN8nWebhookSignature } from './webhook';
 
 export interface N8nWebhookConfig {
   url: string;
   apiKey?: string;
   timeout?: number;
+  verifySignature?: boolean;
 }
 
 /**
- * Call n8n webhook with proper error handling
+ * Call n8n webhook with proper error handling and security
  */
 export async function callN8nWebhook(
   config: N8nWebhookConfig,
   payload: Record<string, unknown>,
   userContext?: TokenPayload
 ): Promise<unknown> {
-  const { url, apiKey, timeout = 30000 } = config;
+  const { url, apiKey, timeout = 30000, verifySignature = false } = config;
 
   if (!url) {
     throw new Error('n8n webhook URL not configured');
   }
 
+  // Use provided API key or get from environment
+  const finalApiKey = apiKey || getN8nApiKeyWithFallback();
+
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
+    'Authorization': `Bearer ${finalApiKey}`,
   };
-
-  if (apiKey) {
-    headers['Authorization'] = `Bearer ${apiKey}`;
-  }
 
   // Include user context in payload if provided
   const requestPayload = userContext
@@ -57,6 +60,20 @@ export async function callN8nWebhook(
     if (!response.ok) {
       const errorText = await response.text();
       throw new Error(`n8n workflow failed: ${response.status} ${errorText}`);
+    }
+
+    // Verify webhook signature if enabled
+    if (verifySignature) {
+      const responseBody = await response.clone().text();
+      const responseHeaders: Record<string, string | undefined> = {};
+      response.headers.forEach((value, key) => {
+        responseHeaders[key] = value;
+      });
+
+      const isValid = verifyN8nWebhookSignature(responseBody, responseHeaders);
+      if (!isValid) {
+        throw new Error('Invalid webhook signature');
+      }
     }
 
     const contentType = response.headers.get('content-type');
